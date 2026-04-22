@@ -8,10 +8,10 @@ A **production-grade, enterprise-level interactive questionnaire engine** design
 
 This system acts as a **pre-architecture intelligence layer**, transforming unstructured inputs into:
 
-* 📊 Structured technical specifications
-* ⚡ System readiness scoring
-* 🧱 Development-ready architecture blueprints
-* ⚠️ Risk, feasibility, and validation insights
+* Structured technical specifications
+* System readiness scoring
+* Development-ready architecture blueprints
+* Risk, feasibility, and validation insights
 
 ---
 

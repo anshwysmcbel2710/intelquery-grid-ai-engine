@@ -1,0 +1,1998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Trading System — Client Requirements Questionnaire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=Syne:wght@400;600;700;800&family=Syne+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080c10;
+  --surface: #0d1318;
+  --surface2: #141b23;
+  --surface3: #1c2630;
+  --border: #1e2d3d;
+  --border2: #263545;
+  --accent: #00d4ff;
+  --accent2: #00ff88;
+  --accent3: #ff6b35;
+  --accent4: #c084fc;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --text: #e2e8f0;
+  --text2: #94a3b8;
+  --text3: #64748b;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'Syne', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--mono);line-height:1.6;font-size:13px;overflow-x:hidden;}
+
+/* Scan line overlay */
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,212,255,0.012) 2px,rgba(0,212,255,0.012) 4px);pointer-events:none;z-index:9999;}
+
+/* Header */
+.masthead{background:linear-gradient(180deg,#0a1520 0%,var(--bg) 100%);border-bottom:1px solid var(--border);padding:60px 0 40px;text-align:center;position:relative;overflow:hidden;}
+.masthead::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(0,212,255,0.08) 0%,transparent 70%);}
+.masthead-tag{font-family:var(--mono);font-size:10px;letter-spacing:4px;color:var(--accent);text-transform:uppercase;margin-bottom:20px;opacity:0.8;}
+.masthead h1{font-family:var(--sans);font-size:clamp(28px,5vw,52px);font-weight:800;line-height:1.1;color:#fff;margin-bottom:16px;}
+.masthead h1 span{color:var(--accent);}
+.masthead p{font-size:12px;color:var(--text2);max-width:640px;margin:0 auto 32px;line-height:1.8;}
+.masthead-meta{display:flex;align-items:center;justify-content:center;gap:32px;font-size:11px;color:var(--text3);}
+.masthead-meta span{display:flex;align-items:center;gap:6px;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--accent2);display:inline-block;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+/* Progress bar */
+.progress-wrap{position:sticky;top:0;z-index:100;background:var(--bg);border-bottom:1px solid var(--border);padding:10px 24px;display:flex;align-items:center;gap:16px;}
+.progress-label{font-size:10px;color:var(--text3);letter-spacing:2px;white-space:nowrap;}
+.progress-bar{flex:1;height:2px;background:var(--border);border-radius:2px;overflow:hidden;}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;transition:width 0.4s ease;}
+.progress-pct{font-size:10px;color:var(--accent);font-weight:600;min-width:36px;text-align:right;}
+
+/* Layout */
+.container{max-width:960px;margin:0 auto;padding:0 24px;}
+
+/* Section */
+.section{padding:48px 0;border-bottom:1px solid var(--border);}
+.section-header{display:flex;align-items:flex-start;gap:16px;margin-bottom:40px;}
+.section-num{font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:3px;padding:4px 10px;border:1px solid var(--border2);border-radius:2px;white-space:nowrap;margin-top:4px;}
+.section-title-wrap{}
+.section-icon{font-size:20px;margin-bottom:6px;}
+.section-title{font-family:var(--sans);font-size:22px;font-weight:700;color:#fff;margin-bottom:6px;}
+.section-desc{font-size:11px;color:var(--text2);line-height:1.7;max-width:640px;}
+
+/* Question blocks */
+.q-block{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:24px;margin-bottom:16px;transition:border-color 0.2s;}
+.q-block:hover{border-color:var(--border2);}
+.q-block.focus{border-color:var(--accent);box-shadow:0 0 0 1px rgba(0,212,255,0.15);}
+.q-num{font-size:9px;letter-spacing:3px;color:var(--text3);margin-bottom:8px;text-transform:uppercase;}
+.q-label{font-size:13px;color:var(--text);margin-bottom:6px;font-weight:500;line-height:1.5;}
+.q-sublabel{font-size:11px;color:var(--text2);margin-bottom:16px;line-height:1.6;}
+.q-example{font-size:10px;color:var(--text3);padding:8px 12px;background:var(--surface2);border-left:2px solid var(--border2);border-radius:0 2px 2px 0;margin-bottom:16px;line-height:1.6;}
+.q-example strong{color:var(--accent);font-weight:400;}
+
+/* Input styles */
+textarea, input[type=text], input[type=number], select {
+  width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:2px;
+  color:var(--text);font-family:var(--mono);font-size:12px;padding:10px 14px;
+  outline:none;transition:border-color 0.2s;resize:vertical;
+}
+textarea:focus, input[type=text]:focus, input[type=number]:focus, select:focus {
+  border-color:var(--accent);box-shadow:0 0 0 1px rgba(0,212,255,0.1);
+}
+textarea{min-height:80px;}
+select option{background:var(--surface2);}
+
+/* Checkbox grid */
+.check-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;}
+.check-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:3px;cursor:pointer;transition:all 0.15s;}
+.check-item:hover{border-color:var(--border2);background:var(--surface3);}
+.check-item input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:pointer;flex-shrink:0;}
+.check-item label{font-size:11px;color:var(--text2);cursor:pointer;line-height:1.4;}
+
+/* Radio grid */
+.radio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;}
+.radio-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:3px;cursor:pointer;transition:all 0.15s;}
+.radio-item:hover{border-color:var(--accent);background:var(--surface3);}
+.radio-item input[type=radio]:checked + label{color:var(--accent);}
+.radio-item input[type=radio]{width:14px;height:14px;accent-color:var(--accent);cursor:pointer;flex-shrink:0;}
+.radio-item label{font-size:11px;color:var(--text2);cursor:pointer;}
+
+/* Priority table */
+.priority-table{width:100%;border-collapse:collapse;}
+.priority-table th{font-size:10px;letter-spacing:2px;color:var(--text3);text-align:left;padding:8px 12px;border-bottom:1px solid var(--border);font-weight:400;}
+.priority-table td{padding:10px 12px;border-bottom:1px solid var(--border);font-size:11px;color:var(--text2);}
+.priority-table tr:last-child td{border-bottom:none;}
+.priority-table tr:hover td{background:var(--surface2);}
+.priority-sel{background:var(--surface2);border:1px solid var(--border);border-radius:2px;color:var(--text);font-family:var(--mono);font-size:11px;padding:4px 8px;cursor:pointer;}
+.priority-sel:focus{border-color:var(--accent);outline:none;}
+
+/* Slider */
+.slider-wrap{display:flex;align-items:center;gap:16px;}
+.slider-wrap input[type=range]{flex:1;-webkit-appearance:none;height:2px;background:var(--border2);border-radius:2px;outline:none;}
+.slider-wrap input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--bg);}
+.slider-label{font-size:11px;color:var(--text3);white-space:nowrap;}
+.slider-val{font-size:13px;color:var(--accent);font-weight:600;min-width:48px;text-align:right;}
+
+/* Flowchart */
+.flowchart{background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:20px;font-size:10px;color:var(--text3);font-family:var(--mono);line-height:2;margin:16px 0;overflow-x:auto;}
+.flowchart .fl-title{font-size:9px;letter-spacing:3px;color:var(--accent);margin-bottom:12px;}
+.flowchart .fl-line{white-space:nowrap;}
+.flowchart .fl-node{color:var(--text);background:var(--surface3);padding:2px 8px;border-radius:2px;border:1px solid var(--border2);}
+.flowchart .fl-arrow{color:var(--text3);}
+.flowchart .fl-branch{color:var(--accent3);}
+
+/* Tables */
+.data-table{width:100%;border-collapse:collapse;margin:12px 0;}
+.data-table th{font-size:9px;letter-spacing:2px;color:var(--accent);text-align:left;padding:8px 12px;border-bottom:1px solid var(--border2);font-weight:500;text-transform:uppercase;}
+.data-table td{padding:10px 12px;border-bottom:1px solid var(--border);font-size:11px;color:var(--text2);vertical-align:top;}
+.data-table td:first-child{color:var(--text);font-weight:500;}
+.data-table tr:hover td{background:var(--surface2);}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;font-size:9px;letter-spacing:1px;padding:2px 8px;border-radius:2px;text-transform:uppercase;font-weight:600;}
+.badge-req{background:rgba(248,113,113,0.15);color:var(--danger);border:1px solid rgba(248,113,113,0.3);}
+.badge-opt{background:rgba(0,255,136,0.1);color:var(--accent2);border:1px solid rgba(0,255,136,0.2);}
+.badge-warn{background:rgba(251,191,36,0.1);color:var(--warn);border:1px solid rgba(251,191,36,0.2);}
+.badge-flag{background:rgba(255,107,53,0.15);color:var(--accent3);border:1px solid rgba(255,107,53,0.3);}
+
+/* Alert boxes */
+.alert{padding:14px 16px;border-radius:3px;margin:16px 0;font-size:11px;line-height:1.7;display:flex;gap:12px;}
+.alert-icon{font-size:14px;flex-shrink:0;margin-top:1px;}
+.alert-warn{background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.25);color:#fde68a;}
+.alert-danger{background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.25);color:#fca5a5;}
+.alert-info{background:rgba(0,212,255,0.06);border:1px solid rgba(0,212,255,0.2);color:#a5d8ff;}
+
+/* Divider */
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--border2),transparent);margin:32px 0;}
+
+/* Branching */
+.branch{margin-left:20px;padding-left:16px;border-left:2px solid var(--border2);}
+.branch-trigger{font-size:10px;color:var(--accent3);letter-spacing:1px;margin-bottom:12px;}
+
+/* Two column */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:600px){.two-col{grid-template-columns:1fr;}.check-grid{grid-template-columns:1fr;}}
+
+/* Score card */
+.score-section{background:var(--surface);border:1px solid var(--border);border-radius:4px;margin-bottom:16px;overflow:hidden;}
+.score-header{padding:14px 20px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.score-header-label{font-size:11px;color:var(--text);font-weight:500;}
+.score-pts{font-size:11px;color:var(--text3);}
+.score-body{padding:16px 20px;}
+.score-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.score-row:last-child{margin-bottom:0;}
+.score-row-label{font-size:11px;color:var(--text2);flex:1;}
+.score-row-bar{flex:2;height:3px;background:var(--border);border-radius:2px;overflow:hidden;}
+.score-row-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 0.5s ease;}
+.score-row-val{font-size:10px;color:var(--text3);min-width:36px;text-align:right;}
+
+/* Nav dots */
+.side-nav{position:fixed;right:20px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:50;}
+.nav-dot{width:6px;height:6px;border-radius:50%;background:var(--border2);cursor:pointer;transition:all 0.2s;border:none;padding:0;}
+.nav-dot:hover,.nav-dot.active{background:var(--accent);transform:scale(1.5);}
+.nav-dot[title]:hover::after{content:attr(title);position:absolute;right:20px;background:var(--surface);border:1px solid var(--border2);padding:3px 8px;border-radius:2px;font-size:9px;white-space:nowrap;color:var(--text);}
+@media(max-width:900px){.side-nav{display:none;}}
+
+/* Final actions */
+.final-bar{background:var(--surface);border-top:1px solid var(--border);padding:24px;text-align:center;margin-top:0;}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 28px;border-radius:2px;font-family:var(--mono);font-size:12px;letter-spacing:1px;cursor:pointer;border:none;transition:all 0.2s;text-decoration:none;}
+.btn-primary{background:var(--accent);color:#000;font-weight:600;}
+.btn-primary:hover{background:#00b8d9;}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--text2);}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+.btn-danger{background:transparent;border:1px solid var(--danger);color:var(--danger);}
+.btn-danger:hover{background:rgba(248,113,113,0.1);}
+
+/* Readiness meter */
+.meter-wrap{text-align:center;padding:40px;}
+.meter-circle{width:160px;height:160px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--pct,0) * 1%),var(--border) 0);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;position:relative;}
+.meter-inner{width:130px;height:130px;border-radius:50%;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.meter-val{font-family:var(--sans);font-size:36px;font-weight:800;color:var(--accent);}
+.meter-label{font-size:9px;letter-spacing:2px;color:var(--text3);}
+
+/* Subsection */
+.subsection{margin:24px 0;}
+.subsection-title{font-size:11px;letter-spacing:2px;color:var(--accent2);text-transform:uppercase;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+
+/* Code snippet */
+.code-block{background:#0a0f14;border:1px solid var(--border);border-radius:3px;padding:14px 16px;font-size:10px;color:#7dd3fc;line-height:1.8;margin:12px 0;overflow-x:auto;}
+.code-block .kw{color:var(--accent4);}
+.code-block .str{color:var(--accent2);}
+.code-block .cm{color:var(--text3);}
+</style>
+</head>
+<body>
+
+<!-- Side Navigation -->
+<nav class="side-nav" id="sideNav"></nav>
+
+<!-- Masthead -->
+<div class="masthead">
+  <div class="container">
+    <div class="masthead-tag">Client Requirements Discovery System</div>
+    <h1>AI <span>Trading</span> Automation<br>System Questionnaire</h1>
+    <p>A production-grade requirements discovery framework covering 20 critical domains. Complete all sections to unlock your system readiness score and development blueprint.</p>
+    <div class="masthead-meta">
+      <span><span class="dot"></span> 20 Sections</span>
+      <span>· 120+ Questions</span>
+      <span>· Auto-scored</span>
+      <span>· Export ready</span>
+    </div>
+  </div>
+</div>
+
+<!-- Progress bar -->
+<div class="progress-wrap">
+  <span class="progress-label">COMPLETION</span>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <span class="progress-pct" id="progressPct">0%</span>
+</div>
+
+<div class="container" style="padding-top:40px;">
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 1 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="section" id="s1" data-section="1">
+  <div class="section-header">
+    <span class="section-num">1.0</span>
+    <div class="section-title-wrap">
+      <div class="section-icon">🎯</div>
+      <div class="section-title">Executive Overview</div>
+      <div class="section-desc">Paint the big picture. Understand who you are, why you're building this, and what success looks like at the highest level before we dive into technical specifics.</div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="1.1">
+    <div class="q-num">Q 1.1 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">What is your primary role in relation to this system?</div>
+    <div class="q-sublabel">Select the one that best describes you. This shapes architecture complexity.</div>
+    <div class="radio-grid">
+      <div class="radio-item"><input type="radio" name="role" id="r1" value="retail"><label for="r1">Retail trader (individual)</label></div>
+      <div class="radio-item"><input type="radio" name="role" id="r2" value="prop"><label for="r2">Prop trading firm</label></div>
+      <div class="radio-item"><input type="radio" name="role" id="r3" value="hedge"><label for="r3">Hedge fund / Family office</label></div>
+      <div class="radio-item"><input type="radio" name="role" id="r4" value="fintech"><label for="r4">Fintech startup / SaaS</label></div>
+      <div class="radio-item"><input type="radio" name="role" id="r5" value="broker"><label for="r5">Broker / Exchange</label></div>
+      <div class="radio-item"><input type="radio" name="role" id="r6" value="other"><label for="r6">Other (specify below)</label></div>
+    </div>
+    <div class="branch" id="roleOtherBranch" style="display:none;margin-top:12px;">
+      <div class="branch-trigger">↳ IF "Other" — specify:</div>
+      <input type="text" placeholder="Describe your role...">
+    </div>
+  </div>
+
+  <div class="q-block" data-q="1.2">
+    <div class="q-num">Q 1.2 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">In one paragraph, describe the core problem this system solves for you.</div>
+    <div class="q-sublabel">Be brutally specific. "Automate trading" is not enough — we need the pain point, the current workaround, and what failure looks like today.</div>
+    <div class="q-example"><strong>Example:</strong> "I manually monitor 8 NSE stocks every day, miss entries because I'm at work, and have no systematic way to backtest my SMC-based strategy. I want a system that alerts me with specific entry/stop/target and optionally auto-executes via Zerodha."</div>
+    <textarea placeholder="Describe your core problem in detail..."></textarea>
+  </div>
+
+  <div class="q-block" data-q="1.3">
+    <div class="q-num">Q 1.3 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">What is your trading experience level?</div>
+    <div class="radio-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr));">
+      <div class="radio-item"><input type="radio" name="exp" id="e1" value="beginner"><label for="e1">Beginner (&lt;1 year, learning)</label></div>
+      <div class="radio-item"><input type="radio" name="exp" id="e2" value="intermediate"><label for="e2">Intermediate (1–3 years)</label></div>
+      <div class="radio-item"><input type="radio" name="exp" id="e3" value="advanced"><label for="e3">Advanced (3–7 years, live trading)</label></div>
+      <div class="radio-item"><input type="radio" name="exp" id="e4" value="professional"><label for="e4">Professional (7+ years / institutional)</label></div>
+    </div>
+    <div class="alert alert-warn" style="margin-top:12px;">
+      <span class="alert-icon">⚠️</span>
+      <span>Beginner traders building fully automated systems without proven manual edge carry significant capital risk. We will flag this in your readiness score.</span>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="1.4">
+    <div class="q-num">Q 1.4 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">What are the 3 most critical outcomes this system must deliver within 6 months?</div>
+    <div class="q-sublabel">Rank them by importance (1 = most critical). Be specific — use numbers where possible.</div>
+    <table class="priority-table" style="margin-top:8px;">
+      <thead><tr><th>Rank</th><th>Outcome</th><th>Priority</th></tr></thead>
+      <tbody>
+        <tr><td style="color:var(--accent);font-weight:600;">01</td><td><input type="text" placeholder="e.g., Automate execution of 15+ trades/week on NSE..."></td><td><select class="priority-sel"><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select></td></tr>
+        <tr><td style="color:var(--accent);font-weight:600;">02</td><td><input type="text" placeholder="e.g., Backtest 3 years of XAUUSD with 85%+ accuracy..."></td><td><select class="priority-sel"><option>High</option><option>Critical</option><option>Medium</option><option>Low</option></select></td></tr>
+        <tr><td style="color:var(--accent);font-weight:600;">03</td><td><input type="text" placeholder="e.g., Reduce manual monitoring time by 90%..."></td><td><select class="priority-sel"><option>Medium</option><option>Critical</option><option>High</option><option>Low</option></select></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="q-block" data-q="1.5">
+    <div class="q-num">Q 1.5 · <span class="badge badge-opt">Optional</span></div>
+    <div class="q-label">Do you have an existing system or product we should be aware of?</div>
+    <div class="two-col">
+      <div>
+        <div style="font-size:10px;color:var(--text3);margin-bottom:6px;">Existing tools / platforms in use</div>
+        <textarea placeholder="e.g., TradingView alerts, Excel sheets, Zerodha console, manual journal..." style="min-height:60px;"></textarea>
+      </div>
+      <div>
+        <div style="font-size:10px;color:var(--text3);margin-bottom:6px;">What must be preserved / migrated?</div>
+        <textarea placeholder="e.g., Historical trade data, specific Pine Script indicators, existing Python scripts..." style="min-height:60px;"></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 2 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="section" id="s2" data-section="2">
+  <div class="section-header">
+    <span class="section-num">2.0</span>
+    <div class="section-title-wrap">
+      <div class="section-icon">📊</div>
+      <div class="section-title">Business Objectives & Success Metrics</div>
+      <div class="section-desc">Define measurable, time-bound success criteria. Without these, there is no way to evaluate whether the system is working. Vague goals = failed projects.</div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="2.1">
+    <div class="q-num">Q 2.1 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">What is your target ROI / profit expectation from this system?</div>
+    <div class="q-sublabel">Be realistic. Over-optimistic targets are the #1 red flag in trading system projects.</div>
+    <div class="alert alert-danger" style="margin-bottom:12px;">
+      <span class="alert-icon">🔴</span>
+      <span><strong>Red Flag Check:</strong> If your answer is "100%+ monthly returns" — this signals fundamental misunderstanding of algorithmic trading. Institutional quant funds target 15–40% annually. Any system promising more without verified multi-year backtest should be treated as suspect.</span>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Metric</th><th>Target Value</th><th>Timeframe</th></tr></thead>
+      <tbody>
+        <tr><td>Monthly return target (%)</td><td><input type="text" placeholder="e.g., 4–6%"></td><td><input type="text" placeholder="e.g., Per month"></td></tr>
+        <tr><td>Maximum acceptable drawdown</td><td><input type="text" placeholder="e.g., 15% max DD"></td><td><input type="text" placeholder="e.g., Rolling 3 months"></td></tr>
+        <tr><td>Win rate target</td><td><input type="text" placeholder="e.g., &gt;55%"></td><td><input type="text" placeholder="e.g., Monthly average"></td></tr>
+        <tr><td>Sharpe Ratio target</td><td><input type="text" placeholder="e.g., &gt;1.5"></td><td><input type="text" placeholder="e.g., Annual"></td></tr>
+        <tr><td>Break-even timeline</td><td><input type="text" placeholder="e.g., 6 months"></td><td><input type="text" placeholder="e.g., From live deployment"></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="q-block" data-q="2.2">
+    <div class="q-num">Q 2.2 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">What is your total trading capital allocation for this system?</div>
+    <div class="radio-grid">
+      <div class="radio-item"><input type="radio" name="capital" id="cap1" value="lt10k"><label for="cap1">Under ₹10 Lakh / $10K</label></div>
+      <div class="radio-item"><input type="radio" name="capital" id="cap2" value="10-50k"><label for="cap2">₹10–50 Lakh / $10–60K</label></div>
+      <div class="radio-item"><input type="radio" name="capital" id="cap3" value="50-200k"><label for="cap3">₹50 L – 2 Cr / $60–250K</label></div>
+      <div class="radio-item"><input type="radio" name="capital" id="cap4" value="2-10cr"><label for="cap4">₹2–10 Crore / $250K–1.2M</label></div>
+      <div class="radio-item"><input type="radio" name="capital" id="cap5" value="gt10cr"><label for="cap5">Above ₹10 Crore / $1.2M+</label></div>
+      <div class="radio-item"><input type="radio" name="capital" id="cap6" value="undisclosed"><label for="cap6">Prefer not to disclose</label></div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="2.3">
+    <div class="q-num">Q 2.3 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">How will you measure "system success" — select all that apply, then rank top 3:</div>
+    <div class="check-grid">
+      <div class="check-item"><input type="checkbox" id="ms1"><label for="ms1">Positive P&amp;L exceeding benchmark</label></div>
+      <div class="check-item"><input type="checkbox" id="ms2"><label for="ms2">System uptime &gt; 99.5%</label></div>
+      <div class="check-item"><input type="checkbox" id="ms3"><label for="ms3">Reduced manual time (&gt;80%)</label></div>
+      <div class="check-item"><input type="checkbox" id="ms4"><label for="ms4">Successful backtest validation</label></div>
+      <div class="check-item"><input type="checkbox" id="ms5"><label for="ms5">Consistent signal accuracy</label></div>
+      <div class="check-item"><input type="checkbox" id="ms6"><label for="ms6">Risk metrics within limits</label></div>
+      <div class="check-item"><input type="checkbox" id="ms7"><label for="ms7">Successful live paper trading phase</label></div>
+      <div class="check-item"><input type="checkbox" id="ms8"><label for="ms8">Scalability to more instruments</label></div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="2.4">
+    <div class="q-num">Q 2.4 · <span class="badge badge-warn">Critical Check</span></div>
+    <div class="q-label">Have you profitably traded this strategy MANUALLY before attempting to automate it?</div>
+    <div class="q-sublabel">This is the most important question in this entire document. Automating a losing strategy only makes you lose faster.</div>
+    <div class="radio-grid">
+      <div class="radio-item"><input type="radio" name="manual" id="m1" value="yes_profitable"><label for="m1">Yes — profitable for 12+ months</label></div>
+      <div class="radio-item"><input type="radio" name="manual" id="m2" value="yes_mixed"><label for="m2">Yes — mixed results (breakeven)</label></div>
+      <div class="radio-item"><input type="radio" name="manual" id="m3" value="yes_losing"><label for="m3">Yes — but currently losing</label></div>
+      <div class="radio-item"><input type="radio" name="manual" id="m4" value="no_backtest"><label for="m4">No — only backtested, not live</label></div>
+      <div class="radio-item"><input type="radio" name="manual" id="m5" value="no_new"><label for="m5">No — new strategy, not tested</label></div>
+    </div>
+    <div class="branch" id="manualWarnBranch" style="margin-top:12px;">
+      <div class="alert alert-danger">
+        <span class="alert-icon">🔴</span>
+        <span>We strongly recommend a 3–6 month paper trading phase before deploying real capital, regardless of backtest results. Backtest ≠ live performance.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 3 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="section" id="s3" data-section="3">
+  <div class="section-header">
+    <span class="section-num">3.0</span>
+    <div class="section-title-wrap">
+      <div class="section-icon">🧠</div>
+      <div class="section-title">Trading Strategy & Decision Logic</div>
+      <div class="section-desc">This is the core engine of the entire system. Every architectural decision — data, latency, compute — cascades from your strategy definition. Be extremely precise.</div>
+    </div>
+  </div>
+
+  <div class="flowchart">
+    <div class="fl-title">STRATEGY DECISION FLOW</div>
+    <div class="fl-line"><span class="fl-node">Market Data In</span> <span class="fl-arrow">──▶</span> <span class="fl-node">Signal Logic</span> <span class="fl-arrow">──▶</span> <span class="fl-branch">[LONG / SHORT / HOLD]</span> <span class="fl-arrow">──▶</span> <span class="fl-node">Risk Filter</span> <span class="fl-arrow">──▶</span> <span class="fl-node">Execute / Skip</span></div>
+    <div class="fl-line" style="margin-top:8px;color:var(--text3);">Each node below maps to a question. Define ALL of them before development begins.</div>
+  </div>
+
+  <div class="q-block" data-q="3.1">
+    <div class="q-num">Q 3.1 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">What trading strategy type(s) does this system implement? Select all that apply.</div>
+    <div class="check-grid">
+      <div class="check-item"><input type="checkbox" id="st1"><label for="st1">Smart Money Concepts (SMC)</label></div>
+      <div class="check-item"><input type="checkbox" id="st2"><label for="st2">Scalping (1–15 min timeframes)</label></div>
+      <div class="check-item"><input type="checkbox" id="st3"><label for="st3">Intraday / Day trading</label></div>
+      <div class="check-item"><input type="checkbox" id="st4"><label for="st4">Swing trading (days–weeks)</label></div>
+      <div class="check-item"><input type="checkbox" id="st5"><label for="st5">Positional (weeks–months)</label></div>
+      <div class="check-item"><input type="checkbox" id="st6"><label for="st6">Trend following (EMA/SMA crossover)</label></div>
+      <div class="check-item"><input type="checkbox" id="st7"><label for="st7">Mean reversion</label></div>
+      <div class="check-item"><input type="checkbox" id="st8"><label for="st8">Momentum / breakout</label></div>
+      <div class="check-item"><input type="checkbox" id="st9"><label for="st9">Options strategies (theta, delta)</label></div>
+      <div class="check-item"><input type="checkbox" id="st10"><label for="st10">Statistical arbitrage</label></div>
+      <div class="check-item"><input type="checkbox" id="st11"><label for="st11">News / sentiment driven</label></div>
+      <div class="check-item"><input type="checkbox" id="st12"><label for="st12">Hybrid / AI-defined rules</label></div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="3.2">
+    <div class="q-num">Q 3.2 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">Define your entry signal logic in detail.</div>
+    <div class="q-sublabel">List every condition that must be TRUE for the system to enter a trade. Use AND / OR logic explicitly. The more precise, the better the system.</div>
+    <div class="q-example"><strong>Example (SMC Scalp on 15M chart):</strong> "Entry LONG when: (1) Price sweeps a liquidity level AND (2) breaks structure bullishly AND (3) RSI &gt; 50 AND (4) EMA9 &gt; EMA21 on the 1H chart AND (5) volume &gt; 20-bar average."</div>
+    <div class="subsection">
+      <div class="subsection-title">Long (Buy) Entry Conditions</div>
+      <textarea placeholder="Condition 1: ...&#10;Condition 2: ...&#10;Condition 3: ...&#10;Logical operator (AND/OR between conditions): ..." style="min-height:100px;"></textarea>
+    </div>
+    <div class="subsection">
+      <div class="subsection-title">Short (Sell) Entry Conditions</div>
+      <textarea placeholder="Condition 1: ...&#10;Condition 2: ...&#10;Condition 3: ..." style="min-height:100px;"></textarea>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="3.3">
+    <div class="q-num">Q 3.3 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">Define your exit strategy for each scenario:</div>
+    <table class="data-table">
+      <thead><tr><th>Exit Scenario</th><th>Logic / Rule</th><th>Method</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Take Profit (TP)</td>
+          <td><input type="text" placeholder="e.g., Fixed 1:2 RR, or swing high/low..."></td>
+          <td><select class="priority-sel"><option>Fixed price</option><option>R:R ratio</option><option>ATR-based</option><option>Trailing</option><option>Indicator-based</option></select></td>
+        </tr>
+        <tr>
+          <td>Stop Loss (SL)</td>
+          <td><input type="text" placeholder="e.g., Below liquidity zone, ATR×1.5..."></td>
+          <td><select class="priority-sel"><option>Fixed price</option><option>ATR-based</option><option>Structure-based</option><option>Trailing</option><option>Volatility</option></select></td>
+        </tr>
+        <tr>
+          <td>Trailing Stop</td>
+          <td><input type="text" placeholder="e.g., Trail 20 pips after 30 pips profit..."></td>
+          <td><select class="priority-sel"><option>Not used</option><option>Fixed points</option><option>ATR-based</option><option>Percent-based</option></select></td>
+        </tr>
+        <tr>
+          <td>Time-based Exit</td>
+          <td><input type="text" placeholder="e.g., Close all positions before 3:30 PM NSE..."></td>
+          <td><select class="priority-sel"><option>Not used</option><option>EOD close</option><option>Session end</option><option>Custom time</option></select></td>
+        </tr>
+        <tr>
+          <td>Signal Reversal Exit</td>
+          <td><input type="text" placeholder="e.g., Exit long if opposite signal fires..."></td>
+          <td><select class="priority-sel"><option>Not used</option><option>Immediate</option><option>On next bar</option><option>Manual confirm</option></select></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="q-block" data-q="3.4">
+    <div class="q-num">Q 3.4 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">What timeframes does your strategy use?</div>
+    <div class="q-sublabel">Select the PRIMARY execution timeframe and any CONFIRMATION timeframes used in multi-timeframe analysis (MTF).</div>
+    <div class="two-col">
+      <div>
+        <div style="font-size:10px;color:var(--text3);margin-bottom:8px;">EXECUTION TIMEFRAME (primary signal)</div>
+        <div class="radio-grid" style="grid-template-columns:repeat(3,1fr);">
+          <div class="radio-item"><input type="radio" name="tf_exec" id="tf1" value="1m"><label for="tf1">1 min</label></div>
+          <div class="radio-item"><input type="radio" name="tf_exec" id="tf2" value="5m"><label for="tf2">5 min</label></div>
+          <div class="radio-item"><input type="radio" name="tf_exec" id="tf3" value="15m"><label for="tf3">15 min</label></div>
+          <div class="radio-item"><input type="radio" name="tf_exec" id="tf4" value="30m"><label for="tf4">30 min</label></div>
+          <div class="radio-item"><input type="radio" name="tf_exec" id="tf5" value="1h"><label for="tf5">1 hour</label></div>
+          <div class="radio-item"><input type="radio" name="tf_exec" id="tf6" value="4h"><label for="tf6">4 hour</label></div>
+          <div class="radio-item"><input type="radio" name="tf_exec" id="tf7" value="1d"><label for="tf7">Daily</label></div>
+          <div class="radio-item"><input type="radio" name="tf_exec" id="tf8" value="1w"><label for="tf8">Weekly</label></div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:10px;color:var(--text3);margin-bottom:8px;">CONFIRMATION TIMEFRAMES (MTF bias)</div>
+        <div class="check-grid" style="grid-template-columns:repeat(2,1fr);">
+          <div class="check-item"><input type="checkbox" id="ctf1"><label for="ctf1">15 min</label></div>
+          <div class="check-item"><input type="checkbox" id="ctf2"><label for="ctf2">30 min</label></div>
+          <div class="check-item"><input type="checkbox" id="ctf3"><label for="ctf3">1 hour</label></div>
+          <div class="check-item"><input type="checkbox" id="ctf4"><label for="ctf4">4 hour</label></div>
+          <div class="check-item"><input type="checkbox" id="ctf5"><label for="ctf5">Daily</label></div>
+          <div class="check-item"><input type="checkbox" id="ctf6"><label for="ctf6">Weekly</label></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="3.5">
+    <div class="q-num">Q 3.5 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">What indicators does your strategy depend on?</div>
+    <div class="check-grid">
+      <div class="check-item"><input type="checkbox" id="ind1"><label for="ind1">EMA / SMA crossover</label></div>
+      <div class="check-item"><input type="checkbox" id="ind2"><label for="ind2">RSI (Relative Strength Index)</label></div>
+      <div class="check-item"><input type="checkbox" id="ind3"><label for="ind3">MACD</label></div>
+      <div class="check-item"><input type="checkbox" id="ind4"><label for="ind4">Bollinger Bands</label></div>
+      <div class="check-item"><input type="checkbox" id="ind5"><label for="ind5">ATR (Average True Range)</label></div>
+      <div class="check-item"><input type="checkbox" id="ind6"><label for="ind6">VWAP</label></div>
+      <div class="check-item"><input type="checkbox" id="ind7"><label for="ind7">Volume / OBV</label></div>
+      <div class="check-item"><input type="checkbox" id="ind8"><label for="ind8">Stochastic Oscillator</label></div>
+      <div class="check-item"><input type="checkbox" id="ind9"><label for="ind9">Fibonacci levels</label></div>
+      <div class="check-item"><input type="checkbox" id="ind10"><label for="ind10">Pivot Points</label></div>
+      <div class="check-item"><input type="checkbox" id="ind11"><label for="ind11">Candlestick patterns</label></div>
+      <div class="check-item"><input type="checkbox" id="ind12"><label for="ind12">Price action / structure only</label></div>
+      <div class="check-item"><input type="checkbox" id="ind13"><label for="ind13">Custom / proprietary indicator</label></div>
+      <div class="check-item"><input type="checkbox" id="ind14"><label for="ind14">AI / ML signal</label></div>
+    </div>
+    <div style="margin-top:12px;">
+      <div style="font-size:10px;color:var(--text3);margin-bottom:6px;">Custom indicator details (if any):</div>
+      <textarea placeholder="Describe any custom or proprietary indicator logic, including calculation method, parameters, and how it's used in the strategy..." style="min-height:60px;"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 4 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="section" id="s4" data-section="4">
+  <div class="section-header">
+    <span class="section-num">4.0</span>
+    <div class="section-title-wrap">
+      <div class="section-icon">🌍</div>
+      <div class="section-title">Market Scope & Instruments</div>
+      <div class="section-desc">Define the exact trading universe. Each market has unique data feeds, session hours, regulatory requirements, and liquidity profiles that directly affect system design.</div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="4.1">
+    <div class="q-num">Q 4.1 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">Which markets / exchanges will this system trade on?</div>
+    <div class="check-grid">
+      <div class="check-item"><input type="checkbox" id="mkt1"><label for="mkt1">NSE (National Stock Exchange India)</label></div>
+      <div class="check-item"><input type="checkbox" id="mkt2"><label for="mkt2">BSE (Bombay Stock Exchange India)</label></div>
+      <div class="check-item"><input type="checkbox" id="mkt3"><label for="mkt3">MCX (Indian Commodities)</label></div>
+      <div class="check-item"><input type="checkbox" id="mkt4"><label for="mkt4">NASDAQ / NYSE (US Equities)</label></div>
+      <div class="check-item"><input type="checkbox" id="mkt5"><label for="mkt5">Forex (FX — spot currency pairs)</label></div>
+      <div class="check-item"><input type="checkbox" id="mkt6"><label for="mkt6">Gold / Silver (Spot or Futures)</label></div>
+      <div class="check-item"><input type="checkbox" id="mkt7"><label for="mkt7">Crude Oil / Energy futures</label></div>
+      <div class="check-item"><input type="checkbox" id="mkt8"><label for="mkt8">US30 / S&amp;P500 / Nasdaq CFDs</label></div>
+      <div class="check-item"><input type="checkbox" id="mkt9"><label for="mkt9">Cryptocurrency (BTC, ETH, etc.)</label></div>
+      <div class="check-item"><input type="checkbox" id="mkt10"><label for="mkt10">Indian F&amp;O (Options &amp; Futures)</label></div>
+      <div class="check-item"><input type="checkbox" id="mkt11"><label for="mkt11">US Options</label></div>
+      <div class="check-item"><input type="checkbox" id="mkt12"><label for="mkt12">Other (specify below)</label></div>
+    </div>
+    <div style="margin-top:10px;"><input type="text" placeholder="Other markets / instruments..."></div>
+  </div>
+
+  <div class="q-block" data-q="4.2">
+    <div class="q-num">Q 4.2 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">List the specific instruments / symbols this system must trade:</div>
+    <div class="q-sublabel">Be precise. Different symbols have different tick sizes, lot sizes, margin requirements, and liquidity.</div>
+    <table class="data-table">
+      <thead><tr><th>Symbol</th><th>Exchange</th><th>Asset Type</th><th>Approx. Lot Size</th><th>Priority</th></tr></thead>
+      <tbody>
+        <tr><td><input type="text" placeholder="e.g., HDFCBANK"></td><td><input type="text" placeholder="NSE"></td><td><select class="priority-sel"><option>Equity</option><option>Futures</option><option>Options</option><option>Forex</option><option>Commodity</option><option>Index</option><option>Crypto</option></select></td><td><input type="text" placeholder="1 / 550 / 25..."></td><td><select class="priority-sel"><option>Primary</option><option>Secondary</option><option>Optional</option></select></td></tr>
+        <tr><td><input type="text" placeholder="e.g., XAUUSD"></td><td><input type="text" placeholder="MT5 / Spot"></td><td><select class="priority-sel"><option>Commodity</option><option>Equity</option><option>Futures</option><option>Options</option><option>Forex</option><option>Index</option><option>Crypto</option></select></td><td><input type="text" placeholder="0.01 lots / 100oz..."></td><td><select class="priority-sel"><option>Primary</option><option>Secondary</option><option>Optional</option></select></td></tr>
+        <tr><td><input type="text" placeholder="e.g., NIFTY50"></td><td><input type="text" placeholder="NSE F&O"></td><td><select class="priority-sel"><option>Index</option><option>Equity</option><option>Futures</option><option>Options</option><option>Forex</option><option>Commodity</option><option>Crypto</option></select></td><td><input type="text" placeholder="50 / 25..."></td><td><select class="priority-sel"><option>Primary</option><option>Secondary</option><option>Optional</option></select></td></tr>
+        <tr><td><input type="text" placeholder="Add more..."></td><td><input type="text" placeholder=""></td><td><select class="priority-sel"><option>Select type</option><option>Equity</option><option>Futures</option><option>Options</option><option>Forex</option><option>Commodity</option><option>Index</option><option>Crypto</option></select></td><td><input type="text" placeholder=""></td><td><select class="priority-sel"><option>Primary</option><option>Secondary</option><option>Optional</option></select></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="q-block" data-q="4.3">
+    <div class="q-num">Q 4.3 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">What are the trading session constraints?</div>
+    <div class="two-col">
+      <div>
+        <div style="font-size:10px;color:var(--text3);margin-bottom:8px;">Active trading hours</div>
+        <input type="text" placeholder="e.g., 9:15 AM – 3:30 PM IST (NSE), 24/5 (Forex)...">
+      </div>
+      <div>
+        <div style="font-size:10px;color:var(--text3);margin-bottom:8px;">Avoid trading during</div>
+        <input type="text" placeholder="e.g., first 15 min of market open, FOMC events, earnings...">
+      </div>
+    </div>
+    <div style="margin-top:12px;">
+      <div style="font-size:10px;color:var(--text3);margin-bottom:8px;">Any blackout days / market holiday handling?</div>
+      <textarea placeholder="e.g., Skip trading on NSE holidays, pause during budget day, reduce size during F&O expiry week..." style="min-height:60px;"></textarea>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="4.4">
+    <div class="q-num">Q 4.4 · <span class="badge badge-opt">Optional</span></div>
+    <div class="q-label">Will the system need to handle multiple instruments simultaneously?</div>
+    <div class="radio-grid">
+      <div class="radio-item"><input type="radio" name="multi" id="ml1" value="single"><label for="ml1">Single instrument at a time</label></div>
+      <div class="radio-item"><input type="radio" name="multi" id="ml2" value="2-5"><label for="ml2">2–5 instruments simultaneously</label></div>
+      <div class="radio-item"><input type="radio" name="multi" id="ml3" value="5-20"><label for="ml3">5–20 instruments simultaneously</label></div>
+      <div class="radio-item"><input type="radio" name="multi" id="ml4" value="20+"><label for="ml4">20+ instruments (portfolio-level)</label></div>
+    </div>
+    <div class="branch" style="margin-top:12px;">
+      <div class="alert alert-info">
+        <span class="alert-icon">ℹ️</span>
+        <span>20+ simultaneous instruments requires significantly different architecture: parallel data pipelines, portfolio risk management, and distributed execution. This is a 3–5× complexity multiplier in development cost.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 5 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="section" id="s5" data-section="5">
+  <div class="section-header">
+    <span class="section-num">5.0</span>
+    <div class="section-title-wrap">
+      <div class="section-icon">🗄️</div>
+      <div class="section-title">Data Sources & Data Engineering</div>
+      <div class="section-desc">Garbage in, garbage out. Your strategy is only as good as the data feeding it. This section defines your entire data pipeline — quality, latency, cost, and reliability.</div>
+    </div>
+  </div>
+
+  <div class="flowchart">
+    <div class="fl-title">DATA PIPELINE ARCHITECTURE</div>
+    <div class="fl-line"><span class="fl-node">Raw Source</span> <span class="fl-arrow">──▶</span> <span class="fl-node">Ingestion</span> <span class="fl-arrow">──▶</span> <span class="fl-node">Cleaning</span> <span class="fl-arrow">──▶</span> <span class="fl-node">Feature Eng.</span> <span class="fl-arrow">──▶</span> <span class="fl-node">Strategy Engine</span></div>
+    <div class="fl-line" style="margin-top:4px;"><span class="fl-arrow" style="margin-left:160px;">↕ Storage</span> <span class="fl-arrow" style="margin-left:60px;">↕ Cache</span></div>
+  </div>
+
+  <div class="q-block" data-q="5.1">
+    <div class="q-num">Q 5.1 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">What type of market data does your strategy require?</div>
+    <div class="check-grid">
+      <div class="check-item"><input type="checkbox" id="dt1"><label for="dt1">OHLCV candlestick data</label></div>
+      <div class="check-item"><input type="checkbox" id="dt2"><label for="dt2">Real-time tick data (&lt;1 sec)</label></div>
+      <div class="check-item"><input type="checkbox" id="dt3"><label for="dt3">Level 2 order book (bid/ask depth)</label></div>
+      <div class="check-item"><input type="checkbox" id="dt4"><label for="dt4">Options chain data (Greeks)</label></div>
+      <div class="check-item"><input type="checkbox" id="dt5"><label for="dt5">Economic calendar / macro events</label></div>
+      <div class="check-item"><input type="checkbox" id="dt6"><label for="dt6">Earnings / fundamental data</label></div>
+      <div class="check-item"><input type="checkbox" id="dt7"><label for="dt7">News feed (Reuters, Bloomberg, etc.)</label></div>
+      <div class="check-item"><input type="checkbox" id="dt8"><label for="dt8">Social sentiment (Twitter/Reddit)</label></div>
+      <div class="check-item"><input type="checkbox" id="dt9"><label for="dt9">Open Interest data</label></div>
+      <div class="check-item"><input type="checkbox" id="dt10"><label for="dt10">FII/DII institutional flow data</label></div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="5.2">
+    <div class="q-num">Q 5.2 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">What data providers / APIs do you have access to or prefer?</div>
+    <table class="data-table">
+      <thead><tr><th>Provider</th><th>Data Type</th><th>Status</th><th>Cost</th></tr></thead>
+      <tbody>
+        <tr><td>Zerodha / Kite API</td><td>Indian equities, F&O, live + historical</td><td><select class="priority-sel"><option>Have access</option><option>Will acquire</option><option>Not sure</option><option>Not needed</option></select></td><td><input type="text" placeholder="e.g., ₹0 (with trading account)"></td></tr>
+        <tr><td>Upstox API</td><td>NSE/BSE equities, F&O</td><td><select class="priority-sel"><option>Not sure</option><option>Have access</option><option>Will acquire</option><option>Not needed</option></select></td><td><input type="text" placeholder=""></td></tr>
+        <tr><td>Alpha Vantage</td><td>Global stocks, Forex, Crypto (free/paid)</td><td><select class="priority-sel"><option>Not sure</option><option>Have access</option><option>Will acquire</option><option>Not needed</option></select></td><td><input type="text" placeholder=""></td></tr>
+        <tr><td>Yahoo Finance (yfinance)</td><td>Global stocks, indices (free, delayed)</td><td><select class="priority-sel"><option>Not sure</option><option>Have access</option><option>Will acquire</option><option>Not needed</option></select></td><td><input type="text" placeholder="Free"></td></tr>
+        <tr><td>Polygon.io</td><td>US market data, real-time</td><td><select class="priority-sel"><option>Not sure</option><option>Have access</option><option>Will acquire</option><option>Not needed</option></select></td><td><input type="text" placeholder="$79–$199/mo"></td></tr>
+        <tr><td>TrueData / Dhan</td><td>Indian market data, tick data</td><td><select class="priority-sel"><option>Not sure</option><option>Have access</option><option>Will acquire</option><option>Not needed</option></select></td><td><input type="text" placeholder=""></td></tr>
+        <tr><td>MetaTrader 5 (MT5)</td><td>Forex, CFDs, commodities</td><td><select class="priority-sel"><option>Not sure</option><option>Have access</option><option>Will acquire</option><option>Not needed</option></select></td><td><input type="text" placeholder=""></td></tr>
+        <tr><td>Other</td><td><input type="text" placeholder="Specify..."></td><td><select class="priority-sel"><option>Have access</option><option>Will acquire</option><option>Not sure</option></select></td><td><input type="text" placeholder=""></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="q-block" data-q="5.3">
+    <div class="q-num">Q 5.3 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">What is your acceptable data latency for signal generation?</div>
+    <div class="q-sublabel">Latency directly determines infrastructure cost and architecture choice.</div>
+    <div class="radio-grid">
+      <div class="radio-item"><input type="radio" name="latency" id="lat1" value="sub1ms"><label for="lat1">Sub-millisecond (HFT)</label></div>
+      <div class="radio-item"><input type="radio" name="latency" id="lat2" value="1-10ms"><label for="lat2">1–10 ms (low-latency)</label></div>
+      <div class="radio-item"><input type="radio" name="latency" id="lat3" value="100ms-1s"><label for="lat3">100ms – 1 second</label></div>
+      <div class="radio-item"><input type="radio" name="latency" id="lat4" value="1-30s"><label for="lat4">1–30 seconds</label></div>
+      <div class="radio-item"><input type="radio" name="latency" id="lat5" value="candle"><label for="lat5">On candle close (bar data)</label></div>
+      <div class="radio-item"><input type="radio" name="latency" id="lat6" value="minutes"><label for="lat6">Minutes (not time-critical)</label></div>
+    </div>
+    <div class="alert alert-info" style="margin-top:12px;">
+      <span class="alert-icon">ℹ️</span>
+      <span>Sub-10ms latency requires co-location servers, FPGA, and specialized networking. Cost: $5,000–$50,000+/month. Most retail strategies work fine at 1–30 second latency at a fraction of the cost.</span>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="5.4">
+    <div class="q-num">Q 5.4 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">How will missing or corrupt data be handled?</div>
+    <div class="check-grid">
+      <div class="check-item"><input type="checkbox" id="dh1"><label for="dh1">Skip the bar / candle</label></div>
+      <div class="check-item"><input type="checkbox" id="dh2"><label for="dh2">Interpolate missing values</label></div>
+      <div class="check-item"><input type="checkbox" id="dh3"><label for="dh3">Fall back to secondary data source</label></div>
+      <div class="check-item"><input type="checkbox" id="dh4"><label for="dh4">Pause trading until data restored</label></div>
+      <div class="check-item"><input type="checkbox" id="dh5"><label for="dh5">Alert me and wait for manual action</label></div>
+      <div class="check-item"><input type="checkbox" id="dh6"><label for="dh6">Close all open positions safely</label></div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="5.5">
+    <div class="q-num">Q 5.5 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">How much historical data do you need stored and accessible?</div>
+    <div class="two-col">
+      <div>
+        <div style="font-size:10px;color:var(--text3);margin-bottom:8px;">Minimum historical depth required</div>
+        <select style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:2px;color:var(--text);font-family:var(--mono);font-size:12px;padding:10px 14px;">
+          <option>6 months</option>
+          <option>1 year</option>
+          <option selected>3 years</option>
+          <option>5 years</option>
+          <option>10+ years</option>
+        </select>
+      </div>
+      <div>
+        <div style="font-size:10px;color:var(--text3);margin-bottom:8px;">Data granularity required</div>
+        <select style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:2px;color:var(--text);font-family:var(--mono);font-size:12px;padding:10px 14px;">
+          <option>Tick level (every trade)</option>
+          <option>1-minute OHLCV</option>
+          <option selected>Multiple timeframes (1m, 5m, 15m, 1h, 1D)</option>
+          <option>Daily OHLCV only</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 6 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="section" id="s6" data-section="6">
+  <div class="section-header">
+    <span class="section-num">6.0</span>
+    <div class="section-title-wrap">
+      <div class="section-icon">⏮️</div>
+      <div class="section-title">Backtesting System Requirements</div>
+      <div class="section-desc">Backtesting is not optional — it is the scientific foundation of your strategy. Define exactly how rigorous your backtesting engine must be to produce trustworthy results.</div>
+    </div>
+  </div>
+
+  <div class="flowchart">
+    <div class="fl-title">BACKTESTING PIPELINE</div>
+    <div class="fl-line"><span class="fl-node">Historical Data</span> <span class="fl-arrow">──▶</span> <span class="fl-node">Strategy Logic</span> <span class="fl-arrow">──▶</span> <span class="fl-node">Simulate Execution</span> <span class="fl-arrow">──▶</span> <span class="fl-node">Performance Report</span></div>
+    <div class="fl-line" style="margin-top:4px;color:var(--text3);">↕ Slippage model &nbsp;&nbsp;&nbsp; ↕ Commission calc &nbsp;&nbsp;&nbsp; ↕ Walk-forward validation &nbsp;&nbsp;&nbsp; ↕ Monte Carlo</div>
+  </div>
+
+  <div class="q-block" data-q="6.1">
+    <div class="q-num">Q 6.1 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">What backtesting engine or framework do you prefer?</div>
+    <div class="radio-grid">
+      <div class="radio-item"><input type="radio" name="bt_eng" id="bt1" value="backtrader"><label for="bt1">Backtrader (Python)</label></div>
+      <div class="radio-item"><input type="radio" name="bt_eng" id="bt2" value="vectorbt"><label for="bt2">VectorBT (Python, fast)</label></div>
+      <div class="radio-item"><input type="radio" name="bt_eng" id="bt3" value="zipline"><label for="bt3">Zipline (Quantopian-style)</label></div>
+      <div class="radio-item"><input type="radio" name="bt_eng" id="bt4" value="quantconnect"><label for="bt4">QuantConnect / LEAN</label></div>
+      <div class="radio-item"><input type="radio" name="bt_eng" id="bt5" value="tv_pine"><label for="bt5">TradingView Pine Script</label></div>
+      <div class="radio-item"><input type="radio" name="bt_eng" id="bt6" value="custom"><label for="bt6">Custom built from scratch</label></div>
+      <div class="radio-item"><input type="radio" name="bt_eng" id="bt7" value="undecided"><label for="bt7">You decide (best for our case)</label></div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="6.2">
+    <div class="q-num">Q 6.2 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">Which realism features must the backtester simulate?</div>
+    <div class="check-grid">
+      <div class="check-item"><input type="checkbox" id="bt_r1" checked><label for="bt_r1">Commission / brokerage fees</label></div>
+      <div class="check-item"><input type="checkbox" id="bt_r2" checked><label for="bt_r2">Slippage (fill price ≠ signal price)</label></div>
+      <div class="check-item"><input type="checkbox" id="bt_r3"><label for="bt_r3">Market impact (large orders move price)</label></div>
+      <div class="check-item"><input type="checkbox" id="bt_r4" checked><label for="bt_r4">Partial fills</label></div>
+      <div class="check-item"><input type="checkbox" id="bt_r5" checked><label for="bt_r5">Trading hours / session gates</label></div>
+      <div class="check-item"><input type="checkbox" id="bt_r6"><label for="bt_r6">Liquidity constraints</label></div>
+      <div class="check-item"><input type="checkbox" id="bt_r7"><label for="bt_r7">STT / taxes (for Indian markets)</label></div>
+      <div class="check-item"><input type="checkbox" id="bt_r8"><label for="bt_r8">Look-ahead bias prevention</label></div>
+      <div class="check-item"><input type="checkbox" id="bt_r9"><label for="bt_r9">Survivorship bias handling</label></div>
+      <div class="check-item"><input type="checkbox" id="bt_r10"><label for="bt_r10">Gap opens (overnight / weekend)</label></div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="6.3">
+    <div class="q-num">Q 6.3 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">What validation methodology must be used?</div>
+    <div class="check-grid">
+      <div class="check-item"><input type="checkbox" id="val1" checked><label for="val1">In-sample / out-of-sample split</label></div>
+      <div class="check-item"><input type="checkbox" id="val2"><label for="val2">Walk-forward optimization</label></div>
+      <div class="check-item"><input type="checkbox" id="val3"><label for="val3">Monte Carlo simulation (1000+ runs)</label></div>
+      <div class="check-item"><input type="checkbox" id="val4"><label for="val4">Cross-market validation</label></div>
+      <div class="check-item"><input type="checkbox" id="val5"><label for="val5">Parameter sensitivity analysis</label></div>
+      <div class="check-item"><input type="checkbox" id="val6"><label for="val6">Stress testing (crash scenarios)</label></div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="6.4">
+    <div class="q-num">Q 6.4 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">What performance metrics must the backtest report include?</div>
+    <div class="check-grid">
+      <div class="check-item"><input type="checkbox" id="bm1" checked><label for="bm1">Total net profit / loss</label></div>
+      <div class="check-item"><input type="checkbox" id="bm2" checked><label for="bm2">Win rate (%)</label></div>
+      <div class="check-item"><input type="checkbox" id="bm3" checked><label for="bm3">Profit factor (gross profit / gross loss)</label></div>
+      <div class="check-item"><input type="checkbox" id="bm4" checked><label for="bm4">Maximum drawdown ($ and %)</label></div>
+      <div class="check-item"><input type="checkbox" id="bm5"><label for="bm5">Sharpe Ratio</label></div>
+      <div class="check-item"><input type="checkbox" id="bm6"><label for="bm6">Sortino Ratio</label></div>
+      <div class="check-item"><input type="checkbox" id="bm7"><label for="bm7">Calmar Ratio</label></div>
+      <div class="check-item"><input type="checkbox" id="bm8"><label for="bm8">Average win vs. average loss</label></div>
+      <div class="check-item"><input type="checkbox" id="bm9"><label for="bm9">Trade-by-trade log (every entry/exit)</label></div>
+      <div class="check-item"><input type="checkbox" id="bm10"><label for="bm10">Equity curve chart</label></div>
+      <div class="check-item"><input type="checkbox" id="bm11"><label for="bm11">Monthly / yearly breakdown</label></div>
+      <div class="check-item"><input type="checkbox" id="bm12"><label for="bm12">Drawdown duration chart</label></div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="6.5">
+    <div class="q-num">Q 6.5 · <span class="badge badge-warn">Critical Check</span></div>
+    <div class="q-label">What is your minimum acceptable backtest performance before going live?</div>
+    <table class="data-table">
+      <thead><tr><th>Metric</th><th>Minimum Threshold</th></tr></thead>
+      <tbody>
+        <tr><td>Win Rate</td><td><input type="text" placeholder="e.g., &gt;50% (never chase &gt;80% — it's overfitted)"></td></tr>
+        <tr><td>Profit Factor</td><td><input type="text" placeholder="e.g., &gt;1.5 (below 1.3 = marginal edge)"></td></tr>
+        <tr><td>Max Drawdown</td><td><input type="text" placeholder="e.g., &lt;20% of capital"></td></tr>
+        <tr><td>Total sample trades</td><td><input type="text" placeholder="e.g., Minimum 200+ trades (statistical significance)"></td></tr>
+        <tr><td>Test period</td><td><input type="text" placeholder="e.g., Must include 2020 crash + recovery + trending market"></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 7 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="section" id="s7" data-section="7">
+  <div class="section-header">
+    <span class="section-num">7.0</span>
+    <div class="section-title-wrap">
+      <div class="section-icon">⚡</div>
+      <div class="section-title">Trade Execution & Automation</div>
+      <div class="section-desc">This section determines how and when trades are placed — from fully manual to 100% automated. Every sub-option has different risk, latency, and regulatory implications.</div>
+    </div>
+  </div>
+
+  <div class="flowchart">
+    <div class="fl-title">EXECUTION AUTOMATION SPECTRUM</div>
+    <div class="fl-line"><span class="fl-node">Signal Generated</span> <span class="fl-arrow">──▶</span> <span class="fl-branch">[Manual?]</span> <span class="fl-arrow">──▶</span> <span class="fl-node">User Reviews</span> <span class="fl-arrow">──▶</span> <span class="fl-node">User Places Order</span></div>
+    <div class="fl-line" style="margin-left:212px;"><span class="fl-arrow">│</span></div>
+    <div class="fl-line"><span style="margin-left:152px;color:var(--text3);">↳</span> <span class="fl-branch">[Semi-auto?]</span> <span class="fl-arrow">──▶</span> <span class="fl-node">Alert + 1-click Execute</span></div>
+    <div class="fl-line"><span style="margin-left:152px;color:var(--text3);">↳</span> <span class="fl-branch">[Full auto?]</span> <span class="fl-arrow">──▶</span> <span class="fl-node">API Executes Immediately</span></div>
+  </div>
+
+  <div class="q-block" data-q="7.1">
+    <div class="q-num">Q 7.1 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">What level of execution automation do you require?</div>
+    <div class="radio-grid" style="grid-template-columns:1fr 1fr;">
+      <div class="radio-item"><input type="radio" name="exec_level" id="el1" value="manual"><label for="el1">Signal-only — I trade manually after alert</label></div>
+      <div class="radio-item"><input type="radio" name="exec_level" id="el2" value="semi"><label for="el2">Semi-automated — Alert + 1-click confirm</label></div>
+      <div class="radio-item"><input type="radio" name="exec_level" id="el3" value="full"><label for="el3">Fully automated — No human needed per trade</label></div>
+      <div class="radio-item"><input type="radio" name="exec_level" id="el4" value="hybrid"><label for="el4">Hybrid — Auto for TP/SL, manual for entry</label></div>
+    </div>
+    <div class="alert alert-warn" style="margin-top:12px;">
+      <span class="alert-icon">⚠️</span>
+      <span>Fully automated execution carries regulatory risk in some markets (SEBI requires algo trading approval for certain frequencies). Confirm your broker permits API-based automated execution.</span>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="7.2">
+    <div class="q-num">Q 7.2 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">Which broker(s) will the system execute orders through?</div>
+    <div class="check-grid">
+      <div class="check-item"><input type="checkbox" id="br1"><label for="br1">Zerodha (Kite API)</label></div>
+      <div class="check-item"><input type="checkbox" id="br2"><label for="br2">Upstox (Pro API)</label></div>
+      <div class="check-item"><input type="checkbox" id="br3"><label for="br3">Angel Broking (SmartAPI)</label></div>
+      <div class="check-item"><input type="checkbox" id="br4"><label for="br4">Dhan (DhanHQ API)</label></div>
+      <div class="check-item"><input type="checkbox" id="br5"><label for="br5">Fyers API</label></div>
+      <div class="check-item"><input type="checkbox" id="br6"><label for="br6">Interactive Brokers (IBKR)</label></div>
+      <div class="check-item"><input type="checkbox" id="br7"><label for="br7">Alpaca (US equities)</label></div>
+      <div class="check-item"><input type="checkbox" id="br8"><label for="br8">MT5 / MetaTrader Broker</label></div>
+      <div class="check-item"><input type="checkbox" id="br9"><label for="br9">Binance / Crypto exchange</label></div>
+      <div class="check-item"><input type="checkbox" id="br10"><label for="br10">Other</label></div>
+    </div>
+    <div style="margin-top:10px;">
+      <input type="text" placeholder="Other broker(s) / API name...">
+    </div>
+  </div>
+
+  <div class="q-block" data-q="7.3">
+    <div class="q-num">Q 7.3 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">What order types must the system support?</div>
+    <div class="check-grid">
+      <div class="check-item"><input type="checkbox" id="ot1" checked><label for="ot1">Market order</label></div>
+      <div class="check-item"><input type="checkbox" id="ot2" checked><label for="ot2">Limit order</label></div>
+      <div class="check-item"><input type="checkbox" id="ot3" checked><label for="ot3">Stop-loss order (SL)</label></div>
+      <div class="check-item"><input type="checkbox" id="ot4"><label for="ot4">Stop-limit order (SL-M)</label></div>
+      <div class="check-item"><input type="checkbox" id="ot5"><label for="ot5">Trailing stop loss</label></div>
+      <div class="check-item"><input type="checkbox" id="ot6"><label for="ot6">OCO (One Cancels Other)</label></div>
+      <div class="check-item"><input type="checkbox" id="ot7"><label for="ot7">Bracket order</label></div>
+      <div class="check-item"><input type="checkbox" id="ot8"><label for="ot8">Cover order</label></div>
+      <div class="check-item"><input type="checkbox" id="ot9"><label for="ot9">GTT (Good Till Trigger)</label></div>
+      <div class="check-item"><input type="checkbox" id="ot10"><label for="ot10">Iceberg / hidden orders</label></div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="7.4">
+    <div class="q-num">Q 7.4 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">How should the system handle execution failures?</div>
+    <div class="q-sublabel">Define the failsafe behavior when an order cannot be placed (API timeout, insufficient margin, market halted, etc.)</div>
+    <table class="data-table">
+      <thead><tr><th>Failure Scenario</th><th>Required System Response</th></tr></thead>
+      <tbody>
+        <tr><td>Order rejected by broker</td><td><select class="priority-sel"><option>Retry 3x then alert me</option><option>Alert only, no retry</option><option>Skip trade, log it</option><option>Place at next candle</option></select></td></tr>
+        <tr><td>API timeout / connection lost</td><td><select class="priority-sel"><option>Reconnect + retry execution</option><option>Cancel pending orders</option><option>Pause all trading, alert</option><option>Close all open positions</option></select></td></tr>
+        <tr><td>Insufficient margin</td><td><select class="priority-sel"><option>Reduce position size and retry</option><option>Skip trade, alert me</option><option>Cancel trade entirely</option></select></td></tr>
+        <tr><td>Market circuit breaker / halt</td><td><select class="priority-sel"><option>Pause trading, monitor</option><option>Close all positions at resumption</option><option>Alert me for manual decision</option></select></td></tr>
+        <tr><td>Partial fill received</td><td><select class="priority-sel"><option>Accept partial, set SL/TP proportionally</option><option>Cancel remaining, work with filled</option><option>Cancel all, restart</option></select></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="q-block" data-q="7.5">
+    <div class="q-num">Q 7.5 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">Position sizing — how should the system calculate trade size?</div>
+    <div class="radio-grid">
+      <div class="radio-item"><input type="radio" name="pos_size" id="ps1" value="fixed"><label for="ps1">Fixed lot/quantity (manual override)</label></div>
+      <div class="radio-item"><input type="radio" name="pos_size" id="ps2" value="fixed_pct"><label for="ps2">Fixed % of capital per trade</label></div>
+      <div class="radio-item"><input type="radio" name="pos_size" id="ps3" value="kelly"><label for="ps3">Kelly Criterion (dynamic sizing)</label></div>
+      <div class="radio-item"><input type="radio" name="pos_size" id="ps4" value="risk_based"><label for="ps4">Risk-based (risk X% per trade to SL)</label></div>
+      <div class="radio-item"><input type="radio" name="pos_size" id="ps5" value="volatility"><label for="ps5">Volatility-adjusted (ATR-based)</label></div>
+      <div class="radio-item"><input type="radio" name="pos_size" id="ps6" value="custom"><label for="ps6">Custom formula (specify below)</label></div>
+    </div>
+    <div style="margin-top:10px;">
+      <input type="text" placeholder="Custom sizing formula or constraints (e.g., max ₹50,000 per trade, min 1 lot NSE F&O)...">
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 8 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="section" id="s8" data-section="8">
+  <div class="section-header">
+    <span class="section-num">8.0</span>
+    <div class="section-title-wrap">
+      <div class="section-icon">🛡️</div>
+      <div class="section-title">Risk Management Framework</div>
+      <div class="section-desc">Risk management is non-negotiable. A system without a robust risk layer will eventually blow up your account — regardless of how good the signal is. Define every guard rail.</div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="8.1">
+    <div class="q-num">Q 8.1 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">Define your core risk parameters:</div>
+    <table class="data-table">
+      <thead><tr><th>Risk Limit</th><th>Value / Rule</th><th>Enforcement</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Max risk per single trade</td>
+          <td><input type="text" placeholder="e.g., 1% of capital, max ₹5,000 loss per trade"></td>
+          <td><select class="priority-sel"><option>Hard stop (auto)</option><option>Alert + manual</option><option>Soft limit</option></select></td>
+        </tr>
+        <tr>
+          <td>Max daily loss (kill switch)</td>
+          <td><input type="text" placeholder="e.g., 3% of capital = stop all trading today"></td>
+          <td><select class="priority-sel"><option>Hard stop (auto)</option><option>Alert + manual</option><option>Soft limit</option></select></td>
+        </tr>
+        <tr>
+          <td>Max weekly loss</td>
+          <td><input type="text" placeholder="e.g., 8% weekly drawdown triggers pause"></td>
+          <td><select class="priority-sel"><option>Hard stop (auto)</option><option>Alert + manual</option><option>Soft limit</option></select></td>
+        </tr>
+        <tr>
+          <td>Max monthly drawdown</td>
+          <td><input type="text" placeholder="e.g., 15% monthly → stop, review strategy"></td>
+          <td><select class="priority-sel"><option>Hard stop (auto)</option><option>Alert + manual</option><option>Soft limit</option></select></td>
+        </tr>
+        <tr>
+          <td>Max concurrent open positions</td>
+          <td><input type="text" placeholder="e.g., Maximum 5 trades open at any time"></td>
+          <td><select class="priority-sel"><option>Hard stop (auto)</option><option>Alert + manual</option><option>Soft limit</option></select></td>
+        </tr>
+        <tr>
+          <td>Max exposure per instrument</td>
+          <td><input type="text" placeholder="e.g., No more than 30% of capital in one stock"></td>
+          <td><select class="priority-sel"><option>Hard stop (auto)</option><option>Alert + manual</option><option>Soft limit</option></select></td>
+        </tr>
+        <tr>
+          <td>Max correlated positions</td>
+          <td><input type="text" placeholder="e.g., Not more than 3 Nifty-correlated trades"></td>
+          <td><select class="priority-sel"><option>Hard stop (auto)</option><option>Alert + manual</option><option>Soft limit</option></select></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="q-block" data-q="8.2">
+    <div class="q-num">Q 8.2 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">Does the system need a global kill switch?</div>
+    <div class="q-sublabel">A kill switch immediately halts ALL trading and optionally closes all open positions when triggered.</div>
+    <div class="two-col">
+      <div>
+        <div style="font-size:10px;color:var(--text3);margin-bottom:8px;">Kill switch triggers</div>
+        <div class="check-grid" style="grid-template-columns:1fr;">
+          <div class="check-item"><input type="checkbox" id="ks1" checked><label for="ks1">Daily loss limit hit</label></div>
+          <div class="check-item"><input type="checkbox" id="ks2"><label for="ks2">API connectivity failure</label></div>
+          <div class="check-item"><input type="checkbox" id="ks3"><label for="ks3">Consecutive losing streak (e.g., 5 losses)</label></div>
+          <div class="check-item"><input type="checkbox" id="ks4"><label for="ks4">Manual button (my own override)</label></div>
+          <div class="check-item"><input type="checkbox" id="ks5"><label for="ks5">Market circuit breaker detected</label></div>
+          <div class="check-item"><input type="checkbox" id="ks6"><label for="ks6">Unusual spread / volatility spike</label></div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:10px;color:var(--text3);margin-bottom:8px;">On kill switch activation:</div>
+        <div class="radio-grid" style="grid-template-columns:1fr;">
+          <div class="radio-item"><input type="radio" name="ks_action" id="ksa1"><label for="ksa1">Stop new trades only (let existing run)</label></div>
+          <div class="radio-item"><input type="radio" name="ks_action" id="ksa2"><label for="ksa2">Close all positions immediately (market)</label></div>
+          <div class="radio-item"><input type="radio" name="ks_action" id="ksa3"><label for="ksa3">Close positions with limit orders</label></div>
+          <div class="radio-item"><input type="radio" name="ks_action" id="ksa4"><label for="ksa4">Alert me and wait for manual action</label></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="8.3">
+    <div class="q-num">Q 8.3 · <span class="badge badge-warn">Critical Check</span></div>
+    <div class="q-label">🔴 Red Flag: What happens if the AI gives a BUY signal during a market crash?</div>
+    <div class="q-sublabel">This is a failure scenario question. The AI might not know about black swan events. How does your risk framework handle it?</div>
+    <div class="radio-grid">
+      <div class="radio-item"><input type="radio" name="crash" id="cr1"><label for="cr1">Rely on stop loss to handle it</label></div>
+      <div class="radio-item"><input type="radio" name="crash" id="cr2"><label for="cr2">Volatility filter pauses trading (&gt;X% VIX)</label></div>
+      <div class="radio-item"><input type="radio" name="crash" id="cr3"><label for="cr3">News sentiment filter blocks entry</label></div>
+      <div class="radio-item"><input type="radio" name="crash" id="cr4"><label for="cr4">Human must approve all entries</label></div>
+      <div class="radio-item"><input type="radio" name="crash" id="cr5"><label for="cr5">I haven't thought about this yet</label></div>
+    </div>
+    <div class="alert alert-danger" style="margin-top:12px;">
+      <span class="alert-icon">🔴</span>
+      <span>If your answer is "rely on stop loss" only — understand that during a circuit breaker halt or flash crash, stop losses may not execute at your defined level (slippage). Plan for this explicitly.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 9 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="section" id="s9" data-section="9">
+  <div class="section-header">
+    <span class="section-num">9.0</span>
+    <div class="section-title-wrap">
+      <div class="section-icon">🤖</div>
+      <div class="section-title">AI / ML / LLM Integration</div>
+      <div class="section-desc">This is what separates a rule-based bot from an intelligent system. Define precisely what role AI plays — as the primary signal, as a filter, as an analyst, or as all three.</div>
+    </div>
+  </div>
+
+  <div class="flowchart">
+    <div class="fl-title">AI INTEGRATION MODES</div>
+    <div class="fl-line"><span class="fl-node">Mode A</span>: <span class="fl-branch">Rule-based indicators</span> <span class="fl-arrow">──▶</span> <span class="fl-node">AI validates / scores</span> <span class="fl-arrow">──▶</span> <span class="fl-node">Execute</span></div>
+    <div class="fl-line"><span class="fl-node">Mode B</span>: <span class="fl-branch">Raw market data</span> <span class="fl-arrow">──▶</span> <span class="fl-node">ML model predicts</span> <span class="fl-arrow">──▶</span> <span class="fl-node">Execute</span></div>
+    <div class="fl-line"><span class="fl-node">Mode C</span>: <span class="fl-branch">Indicators + news</span> <span class="fl-arrow">──▶</span> <span class="fl-node">LLM reasons</span> <span class="fl-arrow">──▶</span> <span class="fl-node">Human reviews</span> <span class="fl-arrow">──▶</span> <span class="fl-node">Execute</span></div>
+  </div>
+
+  <div class="q-block" data-q="9.1">
+    <div class="q-num">Q 9.1 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">What role should AI / ML play in this system?</div>
+    <div class="check-grid">
+      <div class="check-item"><input type="checkbox" id="ai1"><label for="ai1">Primary signal generator (ML model decides)</label></div>
+      <div class="check-item"><input type="checkbox" id="ai2"><label for="ai2">Signal filter / confidence scorer</label></div>
+      <div class="check-item"><input type="checkbox" id="ai3"><label for="ai3">LLM-based market analysis (like Claude/GPT)</label></div>
+      <div class="check-item"><input type="checkbox" id="ai4"><label for="ai4">News sentiment analysis (NLP)</label></div>
+      <div class="check-item"><input type="checkbox" id="ai5"><label for="ai5">Pattern recognition (chart patterns)</label></div>
+      <div class="check-item"><input type="checkbox" id="ai6"><label for="ai6">Anomaly / outlier detection</label></div>
+      <div class="check-item"><input type="checkbox" id="ai7"><label for="ai7">Risk scoring (predict drawdown probability)</label></div>
+      <div class="check-item"><input type="checkbox" id="ai8"><label for="ai8">Optimal entry/exit timing refinement</label></div>
+      <div class="check-item"><input type="checkbox" id="ai9"><label for="ai9">Strategy optimization / parameter tuning</label></div>
+      <div class="check-item"><input type="checkbox" id="ai10"><label for="ai10">Reporting and narrative generation</label></div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="9.2">
+    <div class="q-num">Q 9.2 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">If using ML models, which types are preferred?</div>
+    <div class="two-col">
+      <div>
+        <div class="check-grid" style="grid-template-columns:1fr;">
+          <div class="check-item"><input type="checkbox" id="ml1"><label for="ml1">LSTM / GRU (sequence prediction)</label></div>
+          <div class="check-item"><input type="checkbox" id="ml2"><label for="ml2">Random Forest / Gradient Boosting (XGBoost)</label></div>
+          <div class="check-item"><input type="checkbox" id="ml3"><label for="ml3">Transformer / Attention models</label></div>
+          <div class="check-item"><input type="checkbox" id="ml4"><label for="ml4">Reinforcement Learning (RL agent)</label></div>
+          <div class="check-item"><input type="checkbox" id="ml5"><label for="ml5">Simple logistic regression / SVM</label></div>
+          <div class="check-item"><input type="checkbox" id="ml6"><label for="ml6">GPT / Claude LLM via API</label></div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:10px;color:var(--text3);margin-bottom:8px;">Model preference rationale:</div>
+        <textarea placeholder="Why do you prefer this approach? Any previous experience with ML models in trading?" style="min-height:100px;"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="9.3">
+    <div class="q-num">Q 9.3 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">AI model training & retraining requirements:</div>
+    <table class="data-table">
+      <thead><tr><th>Requirement</th><th>Your Answer</th></tr></thead>
+      <tbody>
+        <tr><td>Training data volume needed</td><td><input type="text" placeholder="e.g., 5 years of 1-min OHLCV for 10 instruments"></td></tr>
+        <tr><td>Retraining frequency</td><td><select class="priority-sel" style="width:100%;"><option>Weekly</option><option>Monthly</option><option>Quarterly</option><option>On performance degradation</option><option>Never (static model)</option></select></td></tr>
+        <tr><td>Must the model explain its decisions?</td><td><select class="priority-sel" style="width:100%;"><option>Yes — full explainability (SHAP, LIME)</option><option>Partial — feature importance only</option><option>No — black box is fine</option></select></td></tr>
+        <tr><td>Acceptable model latency</td><td><input type="text" placeholder="e.g., &lt;500ms for inference, batch is fine for analysis"></td></tr>
+        <tr><td>Where will model be hosted?</td><td><select class="priority-sel" style="width:100%;"><option>Cloud API (OpenAI, Anthropic)</option><option>Self-hosted on GPU server</option><option>Hybrid</option><option>Not decided</option></select></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="q-block" data-q="9.4">
+    <div class="q-num">Q 9.4 · <span class="badge badge-warn">Critical Check</span></div>
+    <div class="q-label">⚠️ How will you prevent AI from overfitting to backtested data?</div>
+    <div class="q-sublabel">Overfitting is the #1 killer of ML trading systems. A model trained on 5 years of data may have "learned" historical noise, not real patterns.</div>
+    <div class="check-grid">
+      <div class="check-item"><input type="checkbox" id="of1"><label for="of1">Strict train/test/validation split</label></div>
+      <div class="check-item"><input type="checkbox" id="of2"><label for="of2">Walk-forward cross-validation</label></div>
+      <div class="check-item"><input type="checkbox" id="of3"><label for="of3">Regularization (L1/L2/dropout)</label></div>
+      <div class="check-item"><input type="checkbox" id="of4"><label for="of4">Limit features to economically meaningful ones</label></div>
+      <div class="check-item"><input type="checkbox" id="of5"><label for="of5">Paper trade for 3+ months before live</label></div>
+      <div class="check-item"><input type="checkbox" id="of6"><label for="of6">I'm not sure — advise me</label></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 10 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="section" id="s10" data-section="10">
+  <div class="section-header">
+    <span class="section-num">10.0</span>
+    <div class="section-title-wrap">
+      <div class="section-icon">📈</div>
+      <div class="section-title">Analysis, Insights & Reporting</div>
+      <div class="section-desc">Define what insights the system must surface, at what frequency, and in what format. Great systems don't just trade — they help you understand what's happening and why.</div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="10.1">
+    <div class="q-num">Q 10.1 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">What reports must the system generate automatically?</div>
+    <div class="check-grid">
+      <div class="check-item"><input type="checkbox" id="rp1" checked><label for="rp1">Daily P&amp;L summary</label></div>
+      <div class="check-item"><input type="checkbox" id="rp2"><label for="rp2">Weekly performance report</label></div>
+      <div class="check-item"><input type="checkbox" id="rp3"><label for="rp3">Monthly analytics dashboard</label></div>
+      <div class="check-item"><input type="checkbox" id="rp4"><label for="rp4">Trade-by-trade journal (all entries/exits)</label></div>
+      <div class="check-item"><input type="checkbox" id="rp5"><label for="rp5">Strategy performance comparison</label></div>
+      <div class="check-item"><input type="checkbox" id="rp6"><label for="rp6">Drawdown and recovery analysis</label></div>
+      <div class="check-item"><input type="checkbox" id="rp7"><label for="rp7">Risk metrics dashboard (live)</label></div>
+      <div class="check-item"><input type="checkbox" id="rp8"><label for="rp8">Sector / instrument breakdown</label></div>
+      <div class="check-item"><input type="checkbox" id="rp9"><label for="rp9">AI signal accuracy scorecard</label></div>
+      <div class="check-item"><input type="checkbox" id="rp10"><label for="rp10">Tax reporting (realized gains/losses)</label></div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="10.2">
+    <div class="q-num">Q 10.2 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">What is the desired format for reports?</div>
+    <div class="radio-grid">
+      <div class="radio-item"><input type="radio" name="rpt_fmt" id="rf1"><label for="rf1">Web dashboard (browser)</label></div>
+      <div class="radio-item"><input type="radio" name="rpt_fmt" id="rf2"><label for="rf2">Telegram / WhatsApp message</label></div>
+      <div class="radio-item"><input type="radio" name="rpt_fmt" id="rf3"><label for="rf3">Email (PDF attachment)</label></div>
+      <div class="radio-item"><input type="radio" name="rpt_fmt" id="rf4"><label for="rf4">CSV / Excel download</label></div>
+      <div class="radio-item"><input type="radio" name="rpt_fmt" id="rf5"><label for="rf5">All of the above</label></div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="10.3">
+    <div class="q-num">Q 10.3 · <span class="badge badge-opt">Optional</span></div>
+    <div class="q-label">Should the AI generate natural language commentary on trades?</div>
+    <div class="q-sublabel">e.g., "Today's 3 losses were all caused by RSI divergence being ignored. Recommend adding RSI confirmation to entry logic."</div>
+    <div class="radio-grid">
+      <div class="radio-item"><input type="radio" name="nlg" id="nlg1"><label for="nlg1">Yes — AI narrates every trade</label></div>
+      <div class="radio-item"><input type="radio" name="nlg" id="nlg2"><label for="nlg2">Yes — Daily AI summary only</label></div>
+      <div class="radio-item"><input type="radio" name="nlg" id="nlg3"><label for="nlg3">Only on losses / anomalies</label></div>
+      <div class="radio-item"><input type="radio" name="nlg" id="nlg4"><label for="nlg4">No — data only, no AI text</label></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 11 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="section" id="s11" data-section="11">
+  <div class="section-header">
+    <span class="section-num">11.0</span>
+    <div class="section-title-wrap">
+      <div class="section-icon">🖥️</div>
+      <div class="section-title">User Interface & Experience</div>
+      <div class="section-desc">Define how you interact with the system — the screens, controls, and information displays. Good UX separates a tool you use from a tool you trust.</div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="11.1">
+    <div class="q-num">Q 11.1 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">What interface(s) must the system provide?</div>
+    <div class="check-grid">
+      <div class="check-item"><input type="checkbox" id="ui1"><label for="ui1">Web dashboard (Streamlit / React)</label></div>
+      <div class="check-item"><input type="checkbox" id="ui2"><label for="ui2">Mobile app (iOS / Android)</label></div>
+      <div class="check-item"><input type="checkbox" id="ui3"><label for="ui3">Telegram bot (chat-based control)</label></div>
+      <div class="check-item"><input type="checkbox" id="ui4"><label for="ui4">Desktop app (Windows/Mac)</label></div>
+      <div class="check-item"><input type="checkbox" id="ui5"><label for="ui5">Command line / terminal only</label></div>
+      <div class="check-item"><input type="checkbox" id="ui6"><label for="ui6">API-only (no UI needed)</label></div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="11.2">
+    <div class="q-num">Q 11.2 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">What must be visible on the main dashboard at all times?</div>
+    <div class="check-grid">
+      <div class="check-item"><input type="checkbox" id="dash1" checked><label for="dash1">Live P&amp;L (today / week / month)</label></div>
+      <div class="check-item"><input type="checkbox" id="dash2" checked><label for="dash2">Open positions with live price</label></div>
+      <div class="check-item"><input type="checkbox" id="dash3" checked><label for="dash3">Active signals waiting for entry</label></div>
+      <div class="check-item"><input type="checkbox" id="dash4"><label for="dash4">Risk meter (how close to daily limit)</label></div>
+      <div class="check-item"><input type="checkbox" id="dash5"><label for="dash5">System status (running / paused / error)</label></div>
+      <div class="check-item"><input type="checkbox" id="dash6"><label for="dash6">Last 10 executed trades</label></div>
+      <div class="check-item"><input type="checkbox" id="dash7"><label for="dash7">Equity curve (live)</label></div>
+      <div class="check-item"><input type="checkbox" id="dash8"><label for="dash8">Market data feed status</label></div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="11.3">
+    <div class="q-num">Q 11.3 · <span class="badge badge-opt">Optional</span></div>
+    <div class="q-label">Is there a reference UI or design style you want to match?</div>
+    <div class="q-example"><strong>Examples:</strong> "Similar to Zerodha Kite — clean and minimal", "Bloomberg terminal aesthetic", "TradingView style dark charts", "Simple, like a mobile app"</div>
+    <textarea placeholder="Describe your preferred UI style, color theme, or reference products..."></textarea>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 12 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="section" id="s12" data-section="12">
+  <div class="section-header">
+    <span class="section-num">12.0</span>
+    <div class="section-title-wrap">
+      <div class="section-icon">🔌</div>
+      <div class="section-title">Integrations & External Systems</div>
+      <div class="section-desc">A trading system doesn't exist in isolation. Map every external service it must connect to — for data, execution, communication, and compliance.</div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="12.1">
+    <div class="q-num">Q 12.1 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">Select all external integrations required:</div>
+    <table class="data-table">
+      <thead><tr><th>Integration</th><th>Purpose</th><th>Required?</th><th>Have API keys?</th></tr></thead>
+      <tbody>
+        <tr><td>Zerodha / Upstox / Broker</td><td>Trade execution + live data</td><td><select class="priority-sel"><option>Required</option><option>Optional</option><option>Not needed</option></select></td><td><select class="priority-sel"><option>Yes</option><option>No</option><option>Will get</option></select></td></tr>
+        <tr><td>Telegram Bot API</td><td>Alerts + commands</td><td><select class="priority-sel"><option>Required</option><option>Optional</option><option>Not needed</option></select></td><td><select class="priority-sel"><option>No</option><option>Yes</option><option>Will get</option></select></td></tr>
+        <tr><td>Claude / GPT API</td><td>AI analysis engine</td><td><select class="priority-sel"><option>Required</option><option>Optional</option><option>Not needed</option></select></td><td><select class="priority-sel"><option>No</option><option>Yes</option><option>Will get</option></select></td></tr>
+        <tr><td>TradingView Webhooks</td><td>Pine Script alert bridge</td><td><select class="priority-sel"><option>Optional</option><option>Required</option><option>Not needed</option></select></td><td><select class="priority-sel"><option>No</option><option>Yes</option><option>Will get</option></select></td></tr>
+        <tr><td>WhatsApp Business API</td><td>Trade notifications</td><td><select class="priority-sel"><option>Optional</option><option>Required</option><option>Not needed</option></select></td><td><select class="priority-sel"><option>No</option><option>Yes</option><option>Will get</option></select></td></tr>
+        <tr><td>Google Sheets / Notion</td><td>Trade journal / reporting</td><td><select class="priority-sel"><option>Optional</option><option>Required</option><option>Not needed</option></select></td><td><select class="priority-sel"><option>No</option><option>Yes</option><option>Will get</option></select></td></tr>
+        <tr><td>Email (SMTP)</td><td>Reports + critical alerts</td><td><select class="priority-sel"><option>Required</option><option>Optional</option><option>Not needed</option></select></td><td><select class="priority-sel"><option>Yes</option><option>No</option><option>Will get</option></select></td></tr>
+        <tr><td>News API / RSS</td><td>Market news feed</td><td><select class="priority-sel"><option>Optional</option><option>Required</option><option>Not needed</option></select></td><td><select class="priority-sel"><option>No</option><option>Yes</option><option>Will get</option></select></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 13 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="section" id="s13" data-section="13">
+  <div class="section-header">
+    <span class="section-num">13.0</span>
+    <div class="section-title-wrap">
+      <div class="section-icon">⚡</div>
+      <div class="section-title">Performance, Latency & Scalability</div>
+      <div class="section-desc">Define system performance benchmarks. A system that can't scale or slows down under load will fail at the worst possible moment — when the market is moving fast.</div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="13.1">
+    <div class="q-num">Q 13.1 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">System performance requirements:</div>
+    <table class="data-table">
+      <thead><tr><th>Metric</th><th>Target SLA</th><th>Priority</th></tr></thead>
+      <tbody>
+        <tr><td>Signal generation latency</td><td><input type="text" placeholder="e.g., &lt;2 seconds from candle close"></td><td><select class="priority-sel"><option>Critical</option><option>High</option><option>Medium</option></select></td></tr>
+        <tr><td>Order placement time</td><td><input type="text" placeholder="e.g., &lt;500ms after signal"></td><td><select class="priority-sel"><option>Critical</option><option>High</option><option>Medium</option></select></td></tr>
+        <tr><td>System uptime requirement</td><td><input type="text" placeholder="e.g., 99.9% during trading hours"></td><td><select class="priority-sel"><option>Critical</option><option>High</option><option>Medium</option></select></td></tr>
+        <tr><td>Max instruments monitored simultaneously</td><td><input type="text" placeholder="e.g., 50 instruments in parallel"></td><td><select class="priority-sel"><option>High</option><option>Critical</option><option>Medium</option></select></td></tr>
+        <tr><td>Backtest speed target</td><td><input type="text" placeholder="e.g., 5 years of 1-min data in &lt;60 seconds"></td><td><select class="priority-sel"><option>Medium</option><option>High</option><option>Critical</option></select></td></tr>
+        <tr><td>Dashboard load time</td><td><input type="text" placeholder="e.g., &lt;3 seconds"></td><td><select class="priority-sel"><option>Medium</option><option>High</option><option>Critical</option></select></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="q-block" data-q="13.2">
+    <div class="q-num">Q 13.2 · <span class="badge badge-opt">Optional</span></div>
+    <div class="q-label">Future scalability requirements:</div>
+    <div class="two-col">
+      <div>
+        <div style="font-size:10px;color:var(--text3);margin-bottom:8px;">Expected growth in instruments (1 year)</div>
+        <div class="slider-wrap">
+          <span class="slider-label">Current</span>
+          <input type="range" min="1" max="200" value="10" id="instrSlider" oninput="document.getElementById('instrVal').textContent=this.value">
+          <span class="slider-val" id="instrVal">10</span>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:10px;color:var(--text3);margin-bottom:8px;">Expected trades per day (1 year)</div>
+        <div class="slider-wrap">
+          <span class="slider-label">Trades/day</span>
+          <input type="range" min="1" max="500" value="20" id="tradesSlider" oninput="document.getElementById('tradesVal').textContent=this.value">
+          <span class="slider-val" id="tradesVal">20</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 14 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="section" id="s14" data-section="14">
+  <div class="section-header">
+    <span class="section-num">14.0</span>
+    <div class="section-title-wrap">
+      <div class="section-icon">🔒</div>
+      <div class="section-title">Security, Compliance & Governance</div>
+      <div class="section-desc">A trading system holds API keys, capital, and sensitive financial data. Any breach is catastrophic. Define security and regulatory constraints before a single line of code is written.</div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="14.1">
+    <div class="q-num">Q 14.1 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">What security measures must be in place?</div>
+    <div class="check-grid">
+      <div class="check-item"><input type="checkbox" id="sec1" checked><label for="sec1">Encrypted API key storage (not in code)</label></div>
+      <div class="check-item"><input type="checkbox" id="sec2" checked><label for="sec2">HTTPS / TLS for all communications</label></div>
+      <div class="check-item"><input type="checkbox" id="sec3"><label for="sec3">Multi-factor authentication (MFA) for system access</label></div>
+      <div class="check-item"><input type="checkbox" id="sec4"><label for="sec4">Role-based access control (RBAC)</label></div>
+      <div class="check-item"><input type="checkbox" id="sec5" checked><label for="sec5">Audit logs of all orders placed</label></div>
+      <div class="check-item"><input type="checkbox" id="sec6"><label for="sec6">IP whitelist for API access</label></div>
+      <div class="check-item"><input type="checkbox" id="sec7"><label for="sec7">Secrets manager (AWS/GCP secrets)</label></div>
+      <div class="check-item"><input type="checkbox" id="sec8"><label for="sec8">Data encryption at rest</label></div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="14.2">
+    <div class="q-num">Q 14.2 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">Are there regulatory / compliance obligations?</div>
+    <div class="check-grid">
+      <div class="check-item"><input type="checkbox" id="reg1"><label for="reg1">SEBI algo trading guidelines (India)</label></div>
+      <div class="check-item"><input type="checkbox" id="reg2"><label for="reg2">FINRA / SEC compliance (US markets)</label></div>
+      <div class="check-item"><input type="checkbox" id="reg3"><label for="reg3">MiFID II (Europe)</label></div>
+      <div class="check-item"><input type="checkbox" id="reg4"><label for="reg4">GDPR / data privacy laws</label></div>
+      <div class="check-item"><input type="checkbox" id="reg5"><label for="reg5">Capital gains tax reporting</label></div>
+      <div class="check-item"><input type="checkbox" id="reg6"><label for="reg6">AML / KYC obligations</label></div>
+      <div class="check-item"><input type="checkbox" id="reg7"><label for="reg7">None — personal trading only</label></div>
+      <div class="check-item"><input type="checkbox" id="reg8"><label for="reg8">Not sure — advise me</label></div>
+    </div>
+    <div class="alert alert-warn" style="margin-top:12px;">
+      <span class="alert-icon">⚠️</span>
+      <span>SEBI mandates that algo trading systems used for clients must be registered and audited. Personal-use systems have more flexibility but are still subject to monitoring. We recommend legal consultation before deploying any system that trades on behalf of others.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 15 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="section" id="s15" data-section="15">
+  <div class="section-header">
+    <span class="section-num">15.0</span>
+    <div class="section-title-wrap">
+      <div class="section-icon">🔍</div>
+      <div class="section-title">Monitoring, Logging & Alerting</div>
+      <div class="section-desc">Define how the system watches itself. A trading system running unmonitored is a liability. Every critical event needs a log, and every anomaly needs an alert.</div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="15.1">
+    <div class="q-num">Q 15.1 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">What events must trigger an immediate alert?</div>
+    <div class="check-grid">
+      <div class="check-item"><input type="checkbox" id="al1" checked><label for="al1">New trade entry / exit executed</label></div>
+      <div class="check-item"><input type="checkbox" id="al2" checked><label for="al2">Stop loss hit on any position</label></div>
+      <div class="check-item"><input type="checkbox" id="al3" checked><label for="al3">Daily loss limit reached</label></div>
+      <div class="check-item"><input type="checkbox" id="al4" checked><label for="al4">System error / crash</label></div>
+      <div class="check-item"><input type="checkbox" id="al5" checked><label for="al5">API connection lost</label></div>
+      <div class="check-item"><input type="checkbox" id="al6"><label for="al6">Unusual price spike detected</label></div>
+      <div class="check-item"><input type="checkbox" id="al7"><label for="al7">Order rejected by broker</label></div>
+      <div class="check-item"><input type="checkbox" id="al8"><label for="al8">Model confidence below threshold</label></div>
+      <div class="check-item"><input type="checkbox" id="al9"><label for="al9">Kill switch activated</label></div>
+      <div class="check-item"><input type="checkbox" id="al10"><label for="al10">Server / hosting going down</label></div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="15.2">
+    <div class="q-num">Q 15.2 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">Alert delivery channels — priority order:</div>
+    <table class="priority-table">
+      <thead><tr><th>Channel</th><th>Use for</th><th>Priority</th></tr></thead>
+      <tbody>
+        <tr><td>Telegram message</td><td>All trade events</td><td><select class="priority-sel"><option>Primary</option><option>Secondary</option><option>Tertiary</option><option>Not needed</option></select></td></tr>
+        <tr><td>Email</td><td>Daily reports + critical alerts</td><td><select class="priority-sel"><option>Secondary</option><option>Primary</option><option>Tertiary</option><option>Not needed</option></select></td></tr>
+        <tr><td>WhatsApp</td><td>Trade notifications</td><td><select class="priority-sel"><option>Not needed</option><option>Primary</option><option>Secondary</option><option>Tertiary</option></select></td></tr>
+        <tr><td>SMS</td><td>Critical failures only</td><td><select class="priority-sel"><option>Tertiary</option><option>Not needed</option><option>Primary</option><option>Secondary</option></select></td></tr>
+        <tr><td>Push notification (mobile)</td><td>All events</td><td><select class="priority-sel"><option>Not needed</option><option>Primary</option><option>Secondary</option><option>Tertiary</option></select></td></tr>
+        <tr><td>Dashboard alert banner</td><td>Visible on screen</td><td><select class="priority-sel"><option>Secondary</option><option>Primary</option><option>Tertiary</option><option>Not needed</option></select></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 16 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="section" id="s16" data-section="16">
+  <div class="section-header">
+    <span class="section-num">16.0</span>
+    <div class="section-title-wrap">
+      <div class="section-icon">☁️</div>
+      <div class="section-title">Deployment, DevOps & Infrastructure</div>
+      <div class="section-desc">Where does this system live? Uptime, reliability, and cost are all determined by infrastructure choices. A system that runs on a laptop that sleeps will miss trades.</div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="16.1">
+    <div class="q-num">Q 16.1 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">Where will the system be hosted / deployed?</div>
+    <div class="radio-grid">
+      <div class="radio-item"><input type="radio" name="hosting" id="ho1"><label for="ho1">AWS (EC2, Lambda, ECS)</label></div>
+      <div class="radio-item"><input type="radio" name="hosting" id="ho2"><label for="ho2">Google Cloud (GCP)</label></div>
+      <div class="radio-item"><input type="radio" name="hosting" id="ho3"><label for="ho3">Azure (Microsoft)</label></div>
+      <div class="radio-item"><input type="radio" name="hosting" id="ho4"><label for="ho4">DigitalOcean / Linode (cheaper VPS)</label></div>
+      <div class="radio-item"><input type="radio" name="hosting" id="ho5"><label for="ho5">My own server / local machine</label></div>
+      <div class="radio-item"><input type="radio" name="hosting" id="ho6"><label for="ho6">You decide (based on requirements)</label></div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="16.2">
+    <div class="q-num">Q 16.2 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">DevOps and deployment requirements:</div>
+    <div class="check-grid">
+      <div class="check-item"><input type="checkbox" id="do1"><label for="do1">Docker containerization</label></div>
+      <div class="check-item"><input type="checkbox" id="do2"><label for="do2">CI/CD pipeline (auto-deploy on code change)</label></div>
+      <div class="check-item"><input type="checkbox" id="do3"><label for="do3">Automated backup of trade data</label></div>
+      <div class="check-item"><input type="checkbox" id="do4"><label for="do4">Auto-restart on crash</label></div>
+      <div class="check-item"><input type="checkbox" id="do5"><label for="do5">Health check endpoint / heartbeat</label></div>
+      <div class="check-item"><input type="checkbox" id="do6"><label for="do6">Blue/green deployment (zero downtime updates)</label></div>
+      <div class="check-item"><input type="checkbox" id="do7"><label for="do7">Staging / testing environment separate from live</label></div>
+      <div class="check-item"><input type="checkbox" id="do8"><label for="do8">Version control (Git) for all strategy code</label></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 17 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="section" id="s17" data-section="17">
+  <div class="section-header">
+    <span class="section-num">17.0</span>
+    <div class="section-title-wrap">
+      <div class="section-icon">💰</div>
+      <div class="section-title">Budget, Timeline & Constraints</div>
+      <div class="section-desc">Realistic budget and timeline expectations are the foundation of a healthy project. Misalignment here is the most common cause of failed deliveries.</div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="17.1">
+    <div class="q-num">Q 17.1 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">Development budget range:</div>
+    <div class="radio-grid">
+      <div class="radio-item"><input type="radio" name="budget" id="bd1"><label for="bd1">Under ₹50,000 / $600</label></div>
+      <div class="radio-item"><input type="radio" name="budget" id="bd2"><label for="bd2">₹50K – ₹2 Lakh / $600–$2,400</label></div>
+      <div class="radio-item"><input type="radio" name="budget" id="bd3"><label for="bd3">₹2L – ₹10L / $2,400–$12,000</label></div>
+      <div class="radio-item"><input type="radio" name="budget" id="bd4"><label for="bd4">₹10L – ₹50L / $12K–$60K</label></div>
+      <div class="radio-item"><input type="radio" name="budget" id="bd5"><label for="bd5">Above ₹50 Lakh / $60K+</label></div>
+      <div class="radio-item"><input type="radio" name="budget" id="bd6"><label for="bd6">Flexible — scope defines budget</label></div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="17.2">
+    <div class="q-num">Q 17.2 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">Timeline expectations:</div>
+    <table class="data-table">
+      <thead><tr><th>Milestone</th><th>Target Date / Timeframe</th><th>Flexible?</th></tr></thead>
+      <tbody>
+        <tr><td>MVP / Phase 1 (backtesting + signals)</td><td><input type="text" placeholder="e.g., 6 weeks from start"></td><td><select class="priority-sel"><option>Yes</option><option>No — hard deadline</option></select></td></tr>
+        <tr><td>Paper trading phase</td><td><input type="text" placeholder="e.g., 4 weeks of paper trading"></td><td><select class="priority-sel"><option>Yes</option><option>No — hard deadline</option></select></td></tr>
+        <tr><td>Live deployment (Phase 2)</td><td><input type="text" placeholder="e.g., 3 months from start"></td><td><select class="priority-sel"><option>Yes</option><option>No — hard deadline</option></select></td></tr>
+        <tr><td>Full automation (Phase 3)</td><td><input type="text" placeholder="e.g., Month 4–6"></td><td><select class="priority-sel"><option>Yes</option><option>No — hard deadline</option></select></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="q-block" data-q="17.3">
+    <div class="q-num">Q 17.3 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">Monthly operating cost budget (post-launch):</div>
+    <div class="radio-grid">
+      <div class="radio-item"><input type="radio" name="opex" id="op1"><label for="op1">Under $50/month</label></div>
+      <div class="radio-item"><input type="radio" name="opex" id="op2"><label for="op2">$50–$200/month</label></div>
+      <div class="radio-item"><input type="radio" name="opex" id="op3"><label for="op3">$200–$500/month</label></div>
+      <div class="radio-item"><input type="radio" name="opex" id="op4"><label for="op4">$500–$2,000/month</label></div>
+      <div class="radio-item"><input type="radio" name="opex" id="op5"><label for="op5">$2,000+/month (institutional)</label></div>
+    </div>
+    <div class="alert alert-info" style="margin-top:12px;">
+      <span class="alert-icon">ℹ️</span>
+      <span>Typical monthly OpEx for a retail AI trading system: Server hosting $20–80, Data feeds $0–200, AI API calls $10–100, Monitoring tools $0–50. Total: $30–$430/month. Scale up for institutional needs.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 18 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="section" id="s18" data-section="18">
+  <div class="section-header">
+    <span class="section-num">18.0</span>
+    <div class="section-title-wrap">
+      <div class="section-icon">⚠️</div>
+      <div class="section-title">Edge Cases, Failures & Recovery</div>
+      <div class="section-desc">Murphy's Law applies aggressively in live trading. Define explicit responses to every foreseeable failure — because if it can go wrong, it will go wrong at the worst time.</div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="18.1">
+    <div class="q-num">Q 18.1 · <span class="badge badge-req">Required</span></div>
+    <div class="q-label">Failure scenario response plan:</div>
+    <table class="data-table">
+      <thead><tr><th>Scenario</th><th>Your Required System Response</th></tr></thead>
+      <tbody>
+        <tr><td>Internet goes down mid-trade</td><td><textarea style="min-height:40px;" placeholder="e.g., Pre-placed bracket orders handle SL/TP automatically; reconnect attempt every 30s; SMS alert after 2 min down..."></textarea></td></tr>
+        <tr><td>Broker API goes down</td><td><textarea style="min-height:40px;" placeholder="e.g., Switch to secondary broker API (if configured); pause new entries; maintain existing positions with manual backup..."></textarea></td></tr>
+        <tr><td>AI model gives extreme / impossible signal</td><td><textarea style="min-height:40px;" placeholder="e.g., Signal validation: reject if price target is &gt;5% from current price on 1H scalp; require human approval for outlier signals..."></textarea></td></tr>
+        <tr><td>Flash crash (10%+ drop in seconds)</td><td><textarea style="min-height:40px;" placeholder="e.g., Volatility filter detects abnormal ATR spike; immediately halt new entries; protect open longs with tight trailing stops..."></textarea></td></tr>
+        <tr><td>Server / cloud hosting crashes</td><td><textarea style="min-height:40px;" placeholder="e.g., Auto-restart via supervisor/systemd; existing broker bracket orders remain active; SMS alert to me immediately..."></textarea></td></tr>
+        <tr><td>Strategy produces 10 consecutive losses</td><td><textarea style="min-height:40px;" placeholder="e.g., Reduce position size by 50%; alert me for review; pause after 15 consecutive losses pending manual investigation..."></textarea></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 19 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="section" id="s19" data-section="19">
+  <div class="section-header">
+    <span class="section-num">19.0</span>
+    <div class="section-title-wrap">
+      <div class="section-icon">🚀</div>
+      <div class="section-title">Future Roadmap & Expansion Vision</div>
+      <div class="section-desc">Architecture decisions made today affect what you can build tomorrow. Define your 1–3 year vision so the system is designed for extensibility from day one.</div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="19.1">
+    <div class="q-num">Q 19.1 · <span class="badge badge-opt">Optional</span></div>
+    <div class="q-label">Which capabilities would you add in Phase 2 / 3?</div>
+    <div class="check-grid">
+      <div class="check-item"><input type="checkbox" id="rd1"><label for="rd1">Multi-user / client portal (SaaS model)</label></div>
+      <div class="check-item"><input type="checkbox" id="rd2"><label for="rd2">Mobile app (iOS + Android)</label></div>
+      <div class="check-item"><input type="checkbox" id="rd3"><label for="rd3">Options strategy automation</label></div>
+      <div class="check-item"><input type="checkbox" id="rd4"><label for="rd4">Cryptocurrency markets</label></div>
+      <div class="check-item"><input type="checkbox" id="rd5"><label for="rd5">Reinforcement Learning agent</label></div>
+      <div class="check-item"><input type="checkbox" id="rd6"><label for="rd6">Social copy-trading platform</label></div>
+      <div class="check-item"><input type="checkbox" id="rd7"><label for="rd7">White-label for other traders</label></div>
+      <div class="check-item"><input type="checkbox" id="rd8"><label for="rd8">Live performance marketplace / leaderboard</label></div>
+      <div class="check-item"><input type="checkbox" id="rd9"><label for="rd9">Portfolio optimization engine</label></div>
+      <div class="check-item"><input type="checkbox" id="rd10"><label for="rd10">Regulatory compliance module (SEBI)</label></div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="19.2">
+    <div class="q-num">Q 19.2 · <span class="badge badge-opt">Optional</span></div>
+    <div class="q-label">Describe your 3-year vision for this system:</div>
+    <div class="q-example"><strong>Example:</strong> "Phase 1: Personal AI trading bot for NSE equities. Phase 2: Add crypto + options. Phase 3: White-label as SaaS for other traders — 200 paying users at ₹2,000/month = ₹4L MRR."</div>
+    <textarea placeholder="What does success look like in 3 years? How many instruments, users, AUM?" style="min-height:100px;"></textarea>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SECTION 20 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="section" id="s20" data-section="20">
+  <div class="section-header">
+    <span class="section-num">20.0</span>
+    <div class="section-title-wrap">
+      <div class="section-icon">💬</div>
+      <div class="section-title">Open Discovery & Strategic Questions</div>
+      <div class="section-desc">Final open-ended questions that surface assumptions, unstated requirements, and strategic context that structured questions miss.</div>
+    </div>
+  </div>
+
+  <div class="q-block" data-q="20.1">
+    <div class="q-num">Q 20.1</div>
+    <div class="q-label">What is the single biggest fear or concern you have about this project?</div>
+    <textarea placeholder="Be honest. Is it: losing capital? AI making bad trades? System crashing during live trading? Building something complex and never finishing it?..."></textarea>
+  </div>
+
+  <div class="q-block" data-q="20.2">
+    <div class="q-num">Q 20.2</div>
+    <div class="q-label">What would make you immediately stop using this system?</div>
+    <textarea placeholder="e.g., 3 months of consecutive losses, system down for more than 1 hour on a trading day, AI signals worse than my manual trades..."></textarea>
+  </div>
+
+  <div class="q-block" data-q="20.3">
+    <div class="q-num">Q 20.3</div>
+    <div class="q-label">Is there anything about your trading or situation that is unusual that we should know?</div>
+    <textarea placeholder="e.g., I travel internationally, I have a full-time job, I have SEBI registration, my capital comes from a corporate account, I trade options with complex hedging..."></textarea>
+  </div>
+
+  <div class="q-block" data-q="20.4">
+    <div class="q-num">Q 20.4</div>
+    <div class="q-label">What assumptions have you made about this system that we should explicitly validate?</div>
+    <div class="q-example"><strong>Examples of dangerous assumptions to challenge:</strong> "The AI will always make profitable signals", "Backtesting results will match live performance", "The broker API will always be available", "My strategy works in all market conditions"</div>
+    <textarea placeholder="List any assumptions you've made that you're not 100% sure about..."></textarea>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- OUTPUT SECTION 1: READINESS SCORECARD -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="section" id="scorecard" data-section="scorecard">
+  <div class="section-header">
+    <span class="section-num">SCORE</span>
+    <div class="section-title-wrap">
+      <div class="section-icon">📊</div>
+      <div class="section-title">System Readiness Scorecard</div>
+      <div class="section-desc">Your preparedness score across 8 domains. Complete more sections to improve your score. Click "Calculate Score" after finishing the questionnaire.</div>
+    </div>
+  </div>
+
+  <div class="meter-wrap">
+    <div class="meter-circle" id="meterCircle" style="--pct:0;">
+      <div class="meter-inner">
+        <div class="meter-val" id="meterVal">0</div>
+        <div class="meter-label">/ 100 READY</div>
+      </div>
+    </div>
+    <div id="readinessLabel" style="font-size:12px;color:var(--text3);margin-bottom:24px;">Complete the questionnaire to calculate your score</div>
+  </div>
+
+  <div class="score-section">
+    <div class="score-header"><span class="score-header-label">Strategy Clarity</span><span class="score-pts">0–20 pts</span></div>
+    <div class="score-body">
+      <div class="score-row"><span class="score-row-label">Entry/exit logic defined</span><div class="score-row-bar"><div class="score-row-fill" id="sf1" style="width:0%"></div></div><span class="score-row-val" id="sv1">0/5</span></div>
+      <div class="score-row"><span class="score-row-label">Timeframes specified</span><div class="score-row-bar"><div class="score-row-fill" id="sf2" style="width:0%"></div></div><span class="score-row-val" id="sv2">0/5</span></div>
+      <div class="score-row"><span class="score-row-label">Indicators defined</span><div class="score-row-bar"><div class="score-row-fill" id="sf3" style="width:0%"></div></div><span class="score-row-val" id="sv3">0/5</span></div>
+      <div class="score-row"><span class="score-row-label">Manual track record exists</span><div class="score-row-bar"><div class="score-row-fill" id="sf4" style="width:0%"></div></div><span class="score-row-val" id="sv4">0/5</span></div>
+    </div>
+  </div>
+
+  <div class="score-section">
+    <div class="score-header"><span class="score-header-label">Risk Management</span><span class="score-pts">0–20 pts</span></div>
+    <div class="score-body">
+      <div class="score-row"><span class="score-row-label">Max loss limits defined</span><div class="score-row-bar"><div class="score-row-fill" id="sf5" style="width:0%"></div></div><span class="score-row-val" id="sv5">0/5</span></div>
+      <div class="score-row"><span class="score-row-label">Position sizing method chosen</span><div class="score-row-bar"><div class="score-row-fill" id="sf6" style="width:0%"></div></div><span class="score-row-val" id="sv6">0/5</span></div>
+      <div class="score-row"><span class="score-row-label">Kill switch designed</span><div class="score-row-bar"><div class="score-row-fill" id="sf7" style="width:0%"></div></div><span class="score-row-val" id="sv7">0/5</span></div>
+      <div class="score-row"><span class="score-row-label">Failure scenarios answered</span><div class="score-row-bar"><div class="score-row-fill" id="sf8" style="width:0%"></div></div><span class="score-row-val" id="sv8">0/5</span></div>
+    </div>
+  </div>
+
+  <div class="score-section">
+    <div class="score-header"><span class="score-header-label">Data & Infrastructure</span><span class="score-pts">0–15 pts</span></div>
+    <div class="score-body">
+      <div class="score-row"><span class="score-row-label">Data sources identified</span><div class="score-row-bar"><div class="score-row-fill" id="sf9" style="width:0%"></div></div><span class="score-row-val" id="sv9">0/5</span></div>
+      <div class="score-row"><span class="score-row-label">Broker API access confirmed</span><div class="score-row-bar"><div class="score-row-fill" id="sf10" style="width:0%"></div></div><span class="score-row-val" id="sv10">0/5</span></div>
+      <div class="score-row"><span class="score-row-label">Hosting plan chosen</span><div class="score-row-bar"><div class="score-row-fill" id="sf11" style="width:0%"></div></div><span class="score-row-val" id="sv11">0/5</span></div>
+    </div>
+  </div>
+
+  <div class="score-section">
+    <div class="score-header"><span class="score-header-label">Budget & Timeline</span><span class="score-pts">0–15 pts</span></div>
+    <div class="score-body">
+      <div class="score-row"><span class="score-row-label">Realistic budget defined</span><div class="score-row-bar"><div class="score-row-fill" id="sf12" style="width:0%"></div></div><span class="score-row-val" id="sv12">0/5</span></div>
+      <div class="score-row"><span class="score-row-label">Clear timeline milestones</span><div class="score-row-bar"><div class="score-row-fill" id="sf13" style="width:0%"></div></div><span class="score-row-val" id="sv13">0/5</span></div>
+      <div class="score-row"><span class="score-row-label">ROI expectations realistic</span><div class="score-row-bar"><div class="score-row-fill" id="sf14" style="width:0%"></div></div><span class="score-row-val" id="sv14">0/5</span></div>
+    </div>
+  </div>
+
+  <div style="text-align:center;padding:32px 0;">
+    <button class="btn btn-primary" onclick="calculateScore()" style="font-size:13px;padding:14px 40px;">
+      Calculate My Readiness Score
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- OUTPUT SECTION 2: CHECKLISTS & GUIDANCE -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="section" id="checklists">
+  <div class="section-header">
+    <span class="section-num">OUTPUT</span>
+    <div class="section-title-wrap">
+      <div class="section-icon">✅</div>
+      <div class="section-title">Minimum Viable Input Checklist</div>
+      <div class="section-desc">These are the non-negotiable requirements before any development begins. Missing any of these = project cannot proceed safely.</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+    <div>
+      <div class="subsection-title" style="color:var(--accent2);">✅ Must Have Before Dev Starts</div>
+      <div class="q-block" style="padding:16px;">
+        <div id="mvpChecklist">
+          <div class="check-item" style="margin-bottom:8px;"><input type="checkbox" id="mvc1"><label for="mvc1">Documented entry + exit rules</label></div>
+          <div class="check-item" style="margin-bottom:8px;"><input type="checkbox" id="mvc2"><label for="mvc2">At least 3 months of manual trade history</label></div>
+          <div class="check-item" style="margin-bottom:8px;"><input type="checkbox" id="mvc3"><label for="mvc3">Broker API access + credentials</label></div>
+          <div class="check-item" style="margin-bottom:8px;"><input type="checkbox" id="mvc4"><label for="mvc4">Capital allocation decided</label></div>
+          <div class="check-item" style="margin-bottom:8px;"><input type="checkbox" id="mvc5"><label for="mvc5">Max daily loss limit agreed</label></div>
+          <div class="check-item" style="margin-bottom:8px;"><input type="checkbox" id="mvc6"><label for="mvc6">Historical data for target instruments</label></div>
+          <div class="check-item" style="margin-bottom:8px;"><input type="checkbox" id="mvc7"><label for="mvc7">Server / hosting environment ready</label></div>
+          <div class="check-item" style="margin-bottom:8px;"><input type="checkbox" id="mvc8"><label for="mvc8">Paper trading plan before live deployment</label></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="subsection-title" style="color:var(--accent4);">🚀 Nice-to-Have (Phase 2+)</div>
+      <div class="q-block" style="padding:16px;">
+        <div class="check-item" style="margin-bottom:8px;"><input type="checkbox" id="nth1"><label for="nth1">ML model for signal enhancement</label></div>
+        <div class="check-item" style="margin-bottom:8px;"><input type="checkbox" id="nth2"><label for="nth2">News / sentiment integration</label></div>
+        <div class="check-item" style="margin-bottom:8px;"><input type="checkbox" id="nth3"><label for="nth3">Web dashboard with charts</label></div>
+        <div class="check-item" style="margin-bottom:8px;"><input type="checkbox" id="nth4"><label for="nth4">Multi-broker failover</label></div>
+        <div class="check-item" style="margin-bottom:8px;"><input type="checkbox" id="nth5"><label for="nth5">Walk-forward optimization engine</label></div>
+        <div class="check-item" style="margin-bottom:8px;"><input type="checkbox" id="nth6"><label for="nth6">Mobile app interface</label></div>
+        <div class="check-item" style="margin-bottom:8px;"><input type="checkbox" id="nth7"><label for="nth7">Multi-user / SaaS capability</label></div>
+        <div class="check-item" style="margin-bottom:8px;"><input type="checkbox" id="nth8"><label for="nth8">Advanced options greeks analysis</label></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section-header" style="margin-top:0;">
+    <span class="section-num">⚠️</span>
+    <div class="section-title-wrap">
+      <div class="section-title" style="font-size:18px;">Common Client Mistakes</div>
+      <div class="section-desc">The most frequent errors that derail AI trading system projects. Read these before proceeding.</div>
+    </div>
+  </div>
+
+  <table class="data-table">
+    <thead><tr><th>#</th><th>Mistake</th><th>Why It Fails</th><th>Prevention</th></tr></thead>
+    <tbody>
+      <tr>
+        <td style="color:var(--danger);font-weight:600;">01</td>
+        <td>Automating before manual profitability</td>
+        <td>Automation amplifies both profits AND losses. A losing strategy loses faster when automated.</td>
+        <td>Require 6+ months of profitable manual trading before automation</td>
+      </tr>
+      <tr>
+        <td style="color:var(--danger);font-weight:600;">02</td>
+        <td>Overfitting to backtesting</td>
+        <td>Tuned to historical noise, not real patterns. Looks amazing in backtest, fails immediately live.</td>
+        <td>Walk-forward testing + out-of-sample validation + paper trading</td>
+      </tr>
+      <tr>
+        <td style="color:var(--danger);font-weight:600;">03</td>
+        <td>No kill switch or daily loss limit</td>
+        <td>One bug = API fires 1000 orders. No limit = account blown in minutes.</td>
+        <td>Hard-coded max daily loss + kill switch tested in staging</td>
+      </tr>
+      <tr>
+        <td style="color:var(--danger);font-weight:600;">04</td>
+        <td>Unrealistic ROI expectations</td>
+        <td>Expecting 50%/month → over-leveraging → one bad week = wipeout</td>
+        <td>Target 2–6%/month consistently. Risk-adjusted returns beat raw returns.</td>
+      </tr>
+      <tr>
+        <td style="color:var(--danger);font-weight:600;">05</td>
+        <td>Single point of failure (one broker, one server)</td>
+        <td>Broker API goes down during high-volatility = can't exit positions = catastrophic loss</td>
+        <td>Pre-placed bracket orders + fallback broker + heartbeat monitoring</td>
+      </tr>
+      <tr>
+        <td style="color:var(--danger);font-weight:600;">06</td>
+        <td>Confusing signal quality with execution quality</td>
+        <td>"AI gave a good signal but the system lost" — often a slippage or execution problem, not signal</td>
+        <td>Log every signal vs. actual fill price. Measure slippage separately.</td>
+      </tr>
+      <tr>
+        <td style="color:var(--danger);font-weight:600;">07</td>
+        <td>Deploying live without paper trading phase</td>
+        <td>Bugs in execution logic only appear in live markets. Paper trading catches them safely.</td>
+        <td>Mandatory 4–8 week paper trading on live market data before any real money</td>
+      </tr>
+      <tr>
+        <td style="color:var(--danger);font-weight:600;">08</td>
+        <td>No version control on strategy code</td>
+        <td>Changing a parameter and forgetting what worked before = can't reproduce past success</td>
+        <td>Git for all code. Tag every backtest with the exact code version used.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Final action bar -->
+<div class="final-bar">
+  <div style="max-width:600px;margin:0 auto;">
+    <div style="font-size:11px;color:var(--text2);margin-bottom:24px;line-height:1.8;">
+      When you're satisfied with your responses, click <strong style="color:var(--text);">Export Responses</strong> to download a structured JSON summary, or <strong style="color:var(--text);">Print PDF</strong> to generate a shareable document.
+    </div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="exportResponses()">Export Responses (JSON)</button>
+      <button class="btn btn-outline" onclick="window.print()">Print / Save PDF</button>
+      <button class="btn btn-danger" onclick="clearAll()">Clear All Responses</button>
+    </div>
+    <div style="margin-top:32px;font-size:10px;color:var(--text3);letter-spacing:1px;">
+      AI TRADING SYSTEM QUESTIONNAIRE · v2.0 · ALL RIGHTS RESERVED<br>
+      Built for decision-ready requirement discovery. Not financial advice.
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// ── Navigation ──────────────────────────────────────────────
+const sections = document.querySelectorAll('.section[data-section]');
+const nav = document.getElementById('sideNav');
+sections.forEach((s,i) => {
+  const dot = document.createElement('button');
+  dot.className = 'nav-dot';
+  const id = s.dataset.section;
+  dot.title = 'Section ' + id;
+  dot.onclick = () => s.scrollIntoView({behavior:'smooth'});
+  nav.appendChild(dot);
+});
+
+// ── Progress tracker ─────────────────────────────────────────
+function updateProgress() {
+  const all = document.querySelectorAll('input[type=text], textarea, input[type=radio]:checked, input[type=checkbox]:checked, select');
+  const filled = document.querySelectorAll('input[type=text][value]:not([value=""]), textarea:not(:placeholder-shown)').length
+    + document.querySelectorAll('input[type=radio]:checked').length
+    + document.querySelectorAll('input[type=checkbox]:checked').length;
+  const total = document.querySelectorAll('.q-block').length * 3;
+  const pct = Math.min(100, Math.round((filled / total) * 100));
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+}
+
+document.addEventListener('input', updateProgress);
+document.addEventListener('change', updateProgress);
+
+// ── Active nav dot on scroll ─────────────────────────────────
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const idx = Array.from(sections).indexOf(entry.target);
+      document.querySelectorAll('.nav-dot').forEach((d,i) => d.classList.toggle('active', i===idx));
+    }
+  });
+}, { threshold: 0.3 });
+sections.forEach(s => observer.observe(s));
+
+// ── Branching logic ──────────────────────────────────────────
+document.querySelectorAll('input[name="role"]').forEach(r => {
+  r.addEventListener('change', () => {
+    document.getElementById('roleOtherBranch').style.display = r.value === 'other' ? 'block' : 'none';
+  });
+});
+
+// ── Score calculator ─────────────────────────────────────────
+function calculateScore() {
+  // Strategy clarity
+  const hasEntry = document.querySelector('textarea')?.value?.length > 20;
+  const hasTF = document.querySelector('input[name="tf_exec"]:checked');
+  const hasInd = document.querySelectorAll('[id^="ind"]:checked').length > 0;
+  const hasManual = document.querySelector('input[name="manual"]:checked');
+  const manualVal = hasManual?.value;
+  const manualScore = manualVal === 'yes_profitable' ? 5 : manualVal === 'yes_mixed' ? 3 : manualVal === 'yes_losing' ? 1 : 0;
+
+  // Risk
+  const hasExecLevel = document.querySelector('input[name="exec_level"]:checked');
+  const hasPosSize = document.querySelector('input[name="pos_size"]:checked');
+  const hasKillChecks = document.querySelectorAll('[id^="ks"]:checked').length;
+  const hasFailure = document.querySelectorAll('textarea').length > 3;
+
+  // Data
+  const hasDataTypes = document.querySelectorAll('[id^="dt"]:checked').length > 0;
+  const hasBroker = document.querySelectorAll('[id^="br"]:checked').length > 0;
+  const hasHosting = document.querySelector('input[name="hosting"]:checked');
+
+  // Budget
+  const hasBudget = document.querySelector('input[name="budget"]:checked');
+  const hasOpex = document.querySelector('input[name="opex"]:checked');
+  const hasCapital = document.querySelector('input[name="capital"]:checked');
+
+  // Calculate sub-scores
+  const s1 = hasEntry ? 5 : 0;
+  const s2 = hasTF ? 5 : 0;
+  const s3 = hasInd ? 5 : 0;
+  const s4 = manualScore;
+  const s5 = hasExecLevel ? 5 : 0;
+  const s6 = hasPosSize ? 5 : 0;
+  const s7 = hasKillChecks > 2 ? 5 : hasKillChecks > 0 ? 3 : 0;
+  const s8 = 3;
+  const s9 = hasDataTypes ? 5 : 0;
+  const s10 = hasBroker ? 5 : 0;
+  const s11 = hasHosting ? 5 : 0;
+  const s12 = hasBudget ? 5 : 0;
+  const s13 = 3;
+  const s14 = hasCapital ? 5 : 0;
+
+  const total = s1+s2+s3+s4+s5+s6+s7+s8+s9+s10+s11+s12+s13+s14;
+  const maxTotal = 70;
+  const pct = Math.round((total / maxTotal) * 100);
+
+  // Update bars
+  const bars = [[s1,5,'sf1','sv1'],[s2,5,'sf2','sv2'],[s3,5,'sf3','sv3'],[s4,5,'sf4','sv4'],
+                 [s5,5,'sf5','sv5'],[s6,5,'sf6','sv6'],[s7,5,'sf7','sv7'],[s8,5,'sf8','sv8'],
+                 [s9,5,'sf9','sv9'],[s10,5,'sf10','sv10'],[s11,5,'sf11','sv11'],
+                 [s12,5,'sf12','sv12'],[s13,5,'sf13','sv13'],[s14,5,'sf14','sv14']];
+
+  bars.forEach(([val,max,fillId,valId]) => {
+    document.getElementById(fillId).style.width = ((val/max)*100)+'%';
+    document.getElementById(valId).textContent = val+'/'+max;
+  });
+
+  document.getElementById('meterCircle').style.setProperty('--pct', pct);
+  document.getElementById('meterVal').textContent = pct;
+
+  const labels = {
+    0: 'Not Ready — Complete more sections before proceeding',
+    30: 'Early Stage — Critical gaps remain in strategy and risk definition',
+    50: 'Developing — Good foundation; fill remaining sections',
+    70: 'Nearly Ready — Minor gaps; ready for scoping conversation',
+    85: 'Ready — Proceed to architecture and development planning',
+    95: 'Excellent — Comprehensive requirements; development can begin immediately'
+  };
+
+  let label = labels[0];
+  Object.keys(labels).sort((a,b)=>a-b).forEach(threshold => {
+    if (pct >= parseInt(threshold)) label = labels[threshold];
+  });
+  document.getElementById('readinessLabel').textContent = label;
+  document.getElementById('readinessLabel').style.color = pct > 70 ? 'var(--accent2)' : pct > 40 ? 'var(--warn)' : 'var(--danger)';
+
+  document.getElementById('scorecard').scrollIntoView({behavior:'smooth'});
+}
+
+// ── Export JSON ──────────────────────────────────────────────
+function exportResponses() {
+  const data = { timestamp: new Date().toISOString(), version: '2.0', sections: {} };
+
+  document.querySelectorAll('.q-block').forEach(block => {
+    const qNum = block.dataset.q;
+    if (!qNum) return;
+    const entry = {};
+
+    block.querySelectorAll('input[type=text], input[type=number]').forEach(inp => {
+      if (inp.value) entry['text_' + (inp.placeholder||'field').slice(0,30)] = inp.value;
+    });
+    block.querySelectorAll('textarea').forEach(ta => {
+      if (ta.value) entry['text_response'] = ta.value;
+    });
+    block.querySelectorAll('input[type=radio]:checked').forEach(r => {
+      entry['selection'] = r.value;
+    });
+    const checked = [];
+    block.querySelectorAll('input[type=checkbox]:checked').forEach(c => {
+      checked.push(c.nextElementSibling?.textContent?.trim());
+    });
+    if (checked.length) entry['checked'] = checked;
+
+    if (Object.keys(entry).length > 0) data.sections[qNum] = entry;
+  });
+
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'trading_system_requirements_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ── Clear all ────────────────────────────────────────────────
+function clearAll() {
+  if (!confirm('Clear ALL responses? This cannot be undone.')) return;
+  document.querySelectorAll('input[type=text], input[type=number], textarea').forEach(i => i.value = '');
+  document.querySelectorAll('input[type=radio], input[type=checkbox]').forEach(i => i.checked = false);
+  updateProgress();
+}
+
+// Init
+updateProgress();
+</script>
